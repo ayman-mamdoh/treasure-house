@@ -589,7 +589,7 @@
           <button class="btn btn-teal nav-arrow" id="nextBtn" aria-label="Next question"><span id="nextLabel">Next Question</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><path d="M13 5l7 7-7 7"/></svg></button>
         </div>
         <div class="exit-bottom">
-          <button class="btn btn-teal back" id="backToMapBtn"><span class="door-ic" aria-hidden="true">🚪</span> Exit the Room</button>
+          <button class="btn btn-teal back" id="backToMapBtn" onclick="if(window.attemptFinishRoom)window.attemptFinishRoom()"><span class="door-ic" aria-hidden="true">🚪</span> Exit the Room</button>
         </div>
       </section>
 
@@ -626,7 +626,7 @@
           </div>
         </div>
         <div class="exit-bottom">
-          <button class="btn btn-teal back" id="backToMapBtnW"><span class="door-ic" aria-hidden="true">🚪</span> Exit the Room</button>
+          <button class="btn btn-teal back" id="backToMapBtnW" onclick="if(window.attemptFinishWriting)window.attemptFinishWriting()"><span class="door-ic" aria-hidden="true">🚪</span> Exit the Room</button>
         </div>
       </section>
 
@@ -1954,7 +1954,23 @@
          re-marked (markRoom swaps the score and the review entries; the
          keys stay won). Only opening the Treasure Door ends the exam,
          like handing in the paper. */
+      /* The Exit buttons are bound three ways on purpose — the inline
+         onclick in the HTML, the addEventListener calls below, and a
+         delegated document listener — because in some phone viewers the
+         addEventListener binding alone was lost and the button went dead
+         while the finish functions themselves were fine. This shared
+         guard collapses the duplicate firings of ONE tap into a single
+         run of the finish flow; a later, separate tap still re-marks the
+         room exactly as designed. */
+      var exitTapAt = 0;
+      function exitTapGuard() {
+        var now = Date.now();
+        if (now - exitTapAt < 600) return true;
+        exitTapAt = now;
+        return false;
+      }
       function attemptFinishRoom() {
+        if (exitTapGuard()) return;
         saveShortAnswer();
         var sec = SECTIONS[state.secIdx];
         var left = sec.items.length - answeredCount(state.secIdx);
@@ -2117,6 +2133,7 @@
         completeSection(state.secIdx);
       }
       function attemptFinishWriting() {
+        if (exitTapGuard()) return;
         state.writingText[state.wTask] = $("writeArea").value;
         var sec = SECTIONS[state.secIdx], short = [];
         sec.tasks.forEach(function (task, ti) {
@@ -2145,6 +2162,22 @@
       /* 🚪 Exit the Room IS finishing the Writing Room — same flow as the
          other rooms: warn about under-length tasks, then mark and award keys. */
       $("backToMapBtnW").addEventListener("click", attemptFinishWriting);
+      /* Publish the two finish flows for the buttons' inline onclick
+         handlers (they look the functions up on window at tap time, so
+         the tap works even in packaged builds where this script's
+         top-level functions are not globals), plus a delegated listener
+         as a final safety net: any tap that lands on an Exit button —
+         or on anything inside it, like the 🚪 icon — runs the finish
+         flow. The exitTapGuard above keeps the three bindings from
+         running the flow more than once per tap. */
+      window.attemptFinishRoom = attemptFinishRoom;
+      window.attemptFinishWriting = attemptFinishWriting;
+      document.addEventListener("click", function (e) {
+        var t = e.target;
+        if (!t || !t.closest) return;
+        if (t.closest("#backToMapBtn")) attemptFinishRoom();
+        else if (t.closest("#backToMapBtnW")) attemptFinishWriting();
+      });
 
       /* ================= SECTION COMPLETION + KEY FLIGHT ================= */
       var pendingKeySlots = [];
