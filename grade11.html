@@ -550,7 +550,7 @@
             <span class="plays" id="audioErr" role="alert" style="color:#b3261e"></span>
             <audio id="listenFallback" controls preload="auto" playsinline style="display:none;width:100%"></audio>
           </div>
-          <div class="l2-sheet" id="l2Sheet" style="display:none" aria-label="Listening 2 — all questions on one screen"></div>
+          <div class="l2-sheet" id="l2Sheet" style="display:none" aria-label="Listening — all questions of this part on one screen"></div>
           <div class="passage" id="passageBox" style="display:none"></div>
           <div class="pic-prompt" id="picBox" style="display:none">
             <span class="big-pic" id="picEmoji"></span>
@@ -1267,7 +1267,7 @@
       function saveCurrentText() {
         var sec = SECTIONS[state.secIdx];
         if (!sec || !sec.items) return;
-        if (inL2Sheet()) return; /* Listening 2 sheet inputs save themselves as typed */
+        if (inSheetMode()) return; /* Listening sheet inputs save themselves as typed */
         var it = sec.items[state.qIdx];
         if (it && !it.options) { var si = $("shortInput"); if (si) state.textAnswers[state.secIdx][state.qIdx] = si.value; }
       }
@@ -1295,10 +1295,10 @@
         var chips = nav.querySelectorAll(".qchip");
         for (var i = 0; i < chips.length; i++) chips[i].addEventListener("click", function () {
           var t = parseInt(this.getAttribute("data-q"), 10);
-          /* On the Listening 2 sheet, its own chips just scroll to that
-             question on the same screen — no re-render, so the report
+          /* On a Listening sheet, its own chips just scroll to that
+             question on the same screen — no re-render, so the recording
              keeps playing while the student answers. */
-          if (inL2Sheet() && isBenItem(sec.items[t])) {
+          if (inSheetMode() && sec.items[t] && sec.items[t].audio && sec.items[t].audio === sec.items[state.qIdx].audio) {
             state.qIdx = t; state.selected = state.choices[state.secIdx][t] === undefined ? null : state.choices[state.secIdx][t];
             markL2Current(t);
             var el = $("l2q-" + t); if (el) el.scrollIntoView({ block: "center", behavior: "smooth" });
@@ -1317,25 +1317,33 @@
       }
       function currentItem() { return SECTIONS[state.secIdx].items[state.qIdx]; }
 
-      /* ================= LISTENING 2 — ONE SCREEN =================
-         Listening 2 (the Ben Fallow report — Part One items 8–11 short
-         answers + Part Two items 12–15 MCQ) is answered on ONE screen,
-         exactly like the paper exam: a single Listen button plays the
-         whole report through once (Web Audio), all eight questions stay
-         visible together, Part Two options are empty circles beside the
-         letters that shade in when tapped, and Part One answers are
-         typed on the line. Answering never stops the sound — choices and
-         typed answers are saved as they are made, can be changed freely,
-         and are marked only at “Finish the Room”, like everything else. */
+      /* ================= LISTENING — ONE SCREEN PER PART =================
+         BOTH listening parts are answered on ONE screen each, exactly
+         like the paper exam. Listening 1 (the Mira Robot conversation —
+         items 1–7, all MCQ) and Listening 2 (the Ben Fallow report —
+         Part One items 8–11 short answers + Part Two items 12–15 MCQ)
+         each show ALL their questions together at the same time: a
+         single Listen button plays the whole recording for that part
+         (Web Audio), every question stays visible with its options, the
+         MCQ options are empty circles beside the letters that shade in
+         when tapped, and short answers are typed on the line. The
+         student may tap any option of any question, in any order, while
+         the recording plays — answering never stops the sound. Choices
+         and typed answers are saved as they are made, can be changed
+         freely, and are marked only at “Exit the Room”, like everything
+         else. A "sheet group" = the items sharing one audio track. */
       function isBenItem(it) { return !!(it && it.audio === BEN); }
-      function inL2Sheet() {
+      function isMiraItem(it) { return !!(it && it.audio === MIRA); }
+      function inSheetMode() {
         var sec = SECTIONS[state.secIdx];
-        return !!(sec && sec.items && isBenItem(sec.items[state.qIdx]));
+        return !!(sec && sec.items && (isBenItem(sec.items[state.qIdx]) || isMiraItem(sec.items[state.qIdx])));
       }
       function l2Indices() {
         var sec = SECTIONS[state.secIdx], out = [];
         if (!sec || !sec.items) return out;
-        sec.items.forEach(function (it, idx) { if (isBenItem(it)) out.push(idx); });
+        var cur = sec.items[state.qIdx];
+        if (!cur || !cur.audio) return out;
+        sec.items.forEach(function (it, idx) { if (it.audio === cur.audio) out.push(idx); });
         return out;
       }
       function l2AfterAnswer() {
@@ -1372,7 +1380,7 @@
             var end = idx;
             for (var k = idx + 1; k < idxs[idxs.length - 1] + 1; k++) {
               if (sec.items[k].part) break;
-              if (isBenItem(sec.items[k])) end = k;
+              if (sec.items[k].audio === it.audio) end = k;
             }
             var label = it.part.replace(/Items \d+–\d+/, "Items " + examItemNo(sec, idx) + "–" + examItemNo(sec, end));
             html += '<div class="l2-part">🎧 ' + label + (it.options ? " · Choose the correct option" : " · Short answers — not more than FOUR WORDS") + "</div>";
@@ -1391,7 +1399,8 @@
           }
           html += "</div>";
         });
-        html += '<p class="l2-note">🎧 Press <b>Listen</b> once — the whole report plays while you answer all eight questions on this screen, just like the real exam. You can change any answer until you press “Exit the Room”.</p>';
+        var sheetNoun = sec.items[idxs[0]].audio === BEN ? "report" : "conversation";
+        html += '<p class="l2-note">🎧 Press <b>Listen</b> once — the whole ' + sheetNoun + ' plays while you answer all ' + idxs.length + ' questions on this screen, in any order, just like the real exam. You can change any answer until you press “Exit the Room”.</p>';
         box.innerHTML = html;
         var opts = box.querySelectorAll(".l2-opt");
         for (var i = 0; i < opts.length; i++) opts[i].addEventListener("click", function () { l2Choose(parseInt(this.getAttribute("data-l2idx"), 10), parseInt(this.getAttribute("data-l2opt"), 10)); });
@@ -1422,12 +1431,13 @@
         $("roomSkill").textContent = sec.skill + " · " + sec.marks + " marks · 🔑 × " + sec.keys + " for finishing this room";
         refreshProgress();
         /* part banner */
-        var sheetMode = isBenItem(item);
+        var sheetMode = isBenItem(item) || isMiraItem(item);
         if (sheetMode) {
-          /* Listening 2 is one screen: show BOTH parts' instructions. */
+          /* A Listening sheet is one screen: show the part's own
+             instructions (both parts' instructions for Listening 2). */
           var bp1 = "", bp2 = "";
           sec.items.forEach(function (bit) {
-            if (isBenItem(bit) && bit.partText) { if (!bp1) bp1 = bit.partText; else if (bit.partText !== bp1 && !bp2) bp2 = bit.partText; }
+            if (bit.audio === item.audio && bit.partText) { if (!bp1) bp1 = bit.partText; else if (bit.partText !== bp1 && !bp2) bp2 = bit.partText; }
           });
           $("partBanner").style.display = "block";
           $("partBanner").innerHTML = bp1 + (bp2 ? "<br><br>" + bp2 : "");
@@ -1447,9 +1457,10 @@
           var af = $("listenFallback"); if (af) af.style.display = "none";
           setTrack(item.audio);
         } else { $("audioBox").style.display = "none"; }
-        /* Listening 2 — the whole part on ONE screen (see renderL2Sheet).
+        /* Listening — the whole part on ONE screen (see renderL2Sheet).
            The single-question widgets are hidden; the one Listen button
-           above plays the whole report and answering never stops it. */
+           above plays the whole recording for this part and answering
+           never stops it. */
         if (sheetMode) {
           $("l2Sheet").style.display = "block";
           renderL2Sheet();
@@ -1466,11 +1477,18 @@
           renderQNav();
           refreshProgress();
           $("nextRow").className = "next-row show";
-          var firstL2 = l2Indices()[0];
-          $("prevBtn").disabled = !(firstL2 > 0);
-          $("prevBtn").querySelector(".nav-label").textContent = "Back to Listening 1";
-          $("nextBtn").disabled = true;
-          $("nextBtn").querySelector(".nav-label").textContent = "All Listening 2 questions are on this screen ↓";
+          var grpIdxs = l2Indices();
+          var firstSheet = grpIdxs[0], lastSheet = grpIdxs[grpIdxs.length - 1];
+          var sheetPartName = item.audio === BEN ? "Listening 2" : "Listening 1";
+          $("prevBtn").disabled = !(firstSheet > 0);
+          $("prevBtn").querySelector(".nav-label").textContent = firstSheet > 0 ? "Back to Listening 1" : "All " + sheetPartName + " questions are on this screen ↓";
+          if (lastSheet < sec.items.length - 1) {
+            $("nextBtn").disabled = false;
+            $("nextBtn").querySelector(".nav-label").textContent = "Next: Listening 2 →";
+          } else {
+            $("nextBtn").disabled = true;
+            $("nextBtn").querySelector(".nav-label").textContent = "All " + sheetPartName + " questions are on this screen ↓";
+          }
           renderLifelines();
           return;
         }
@@ -1793,10 +1811,12 @@
 
       $("nextBtn").addEventListener("click", function () {
         var sec = SECTIONS[state.secIdx];
+        /* On a Listening sheet, Next leaves the sheet for the next part. */
+        if (inSheetMode()) { var idxs = l2Indices(); var last = idxs[idxs.length - 1]; if (last < sec.items.length - 1) goToQuestion(last + 1); return; }
         if (state.qIdx < sec.items.length - 1) goToQuestion(state.qIdx + 1);
       });
       $("prevBtn").addEventListener("click", function () {
-        if (inL2Sheet()) { var f = l2Indices()[0]; if (f > 0) goToQuestion(f - 1); return; }
+        if (inSheetMode()) { var f = l2Indices()[0]; if (f > 0) goToQuestion(f - 1); return; }
         if (state.qIdx > 0) goToQuestion(state.qIdx - 1);
       });
       /* Exit IS finishing: the Exit button runs the full finish flow

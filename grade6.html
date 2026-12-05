@@ -557,7 +557,7 @@
             <span class="pic-cap" id="picCaption"></span>
           </div>
           <div class="exam-sheet" id="examSheet" style="display:none"></div>
-          <p class="q-count" id="qCount">Question 1 of 5</p>
+          <p class="q-count" id="qCount"></p>
           <p class="q-text" id="qText"></p>
           <div class="options" id="optionsBox"></div>
           <div class="short-box" id="shortBox">
@@ -1659,106 +1659,6 @@
         var btns = box.querySelectorAll(".opt");
         for (var b = 0; b < btns.length; b++) btns[b].addEventListener("click", function () { skyPick(parseInt(this.getAttribute("data-row"), 10), parseInt(this.getAttribute("data-opt"), 10)); });
       }
-      /* Mark the shaded answer — called by the Next button. Keeps the exact
-         same scoring, official keys and Second Chance flow as before. */
-      function judgeSelection() {
-        var item = currentItem(), sec = SECTIONS[state.secIdx];
-        var fb = $("feedbackBox");
-        if (state.selected === null || state.selected === undefined) {
-          fb.className = "feedback show"; fb.style.background = "var(--gold-soft)"; fb.style.color = "var(--gold-deep)";
-          fb.innerHTML = "✏️ Shade a bubble first! Tap the empty circle next to your answer — you can change it any time before you move on.";
-          return;
-        }
-        var i = state.selected, correct = i === item.answer;
-        if (!correct && !state.secondTry && state.lifelines.chance) {
-          /* Offer the Second Chance before locking the question */
-          state.locked = true;
-          state.pendingWrong = i;
-          state.awaitingDecision = true;
-          if (item.options === PIC_CARDS) { renderPicSheet(); }
-          else {
-            var opts = $("optionsBox").querySelectorAll(".opt");
-            opts[i].classList.add("wrong");
-            for (var d = 0; d < opts.length; d++) opts[d].disabled = true;
-          }
-          sndBad();
-          fb.className = "feedback show bad"; fb.style.background = ""; fb.style.color = "";
-          fb.innerHTML = "✗ Not the right answer. " +
-            '<div class="feedback-actions">' +
-            '<button class="btn btn-gold" id="useChanceBtn" style="width:auto; padding:.55rem 1.1rem">🔁 Use my Second Chance — try again!</button>' +
-            '<button class="btn btn-ghost" id="giveUpBtn" style="padding:.55rem 1.1rem">No thanks — move on</button></div>';
-          /* The Next Question button stays visible even after a wrong answer,
-             so the student can always move on without using the Second Chance. */
-          setNextState(state.qIdx === sec.items.length - 1);
-          renderLifelines();
-          $("useChanceBtn").addEventListener("click", function () {
-            state.lifelines.chance = false;
-            state.secondTry = true;
-            state.locked = false;
-            state.pendingWrong = null;
-            state.awaitingDecision = false;
-            state.selected = null;
-            fb.className = "feedback"; fb.innerHTML = "";
-            if (item.options === PIC_CARDS) { eliminateOption(i); }
-            else {
-              var opts2 = $("optionsBox").querySelectorAll(".opt");
-              for (var e = 0; e < opts2.length; e++) { opts2[e].classList.remove("selected"); if (!opts2[e].classList.contains("eliminated")) opts2[e].disabled = false; }
-              opts2[i].classList.remove("wrong");
-              eliminateOption(i);
-            }
-            renderLifelines();
-          });
-          $("giveUpBtn").addEventListener("click", function () {
-            state.pendingWrong = null;
-            state.awaitingDecision = false;
-            finishQuestion(i, false, false);
-          });
-          return;
-        }
-        finishQuestion(i, correct, state.secondTry);
-      }
-
-      function finishQuestion(chosen, correct, secondTry) {
-        var item = currentItem(), sec = SECTIONS[state.secIdx];
-        state.locked = true;
-        stopSpeak();
-        var opts = $("optionsBox").querySelectorAll(".opt");
-        for (var d = 0; d < opts.length; d++) {
-          opts[d].disabled = true;
-          if (d === item.answer) opts[d].classList.add("correct");
-          else if (d === chosen && !correct) opts[d].classList.add("wrong");
-        }
-        if (item.options === PIC_CARDS) {
-          /* Keep this row's shading on the Listening 1 answer grid for good */
-          state.picRecord[state.qIdx] = { chosen: chosen, correct: correct };
-          renderPicSheet();
-        }
-        state.answeredInSection[state.secIdx] += 1;
-        if (correct) { state.totalScore += 1; state.sectionScore[state.secIdx] += 1; }
-        state.results.push({
-          section: sec.skill, label: itemLabel(sec, item),
-          q: item.q, transcript: item.kind === "listen" ? item.audio : (item.kind === "pic" ? item.pic + " " + item.picCaption : (item.passage && item.kind === "text" ? item.passage : null)),
-          chosen: optLabel(item, chosen), correctText: optLabel(item, item.answer), correct: correct, secondTry: secondTry
-        });
-        var fb = $("feedbackBox");
-        if (correct) {
-          sndGood();
-          fb.className = "feedback show good";
-          fb.innerHTML = (secondTry ? "✔ Well done — you got it on your second try! " : "✔ Correct! Great work! ") + "That's 1 mark. 🌟";
-        } else {
-          sndBad();
-          fb.className = "feedback show bad";
-          fb.innerHTML = "✗ The correct answer is: <b>" + optLabel(item, item.answer) + "</b>. Never mind — keep going! 💪";
-        }
-        $("qProgressBar").style.width = (state.answeredInSection[state.secIdx] / sec.items.length * 100) + "%";
-        var last = state.qIdx === sec.items.length - 1;
-        setNextState(last);
-        renderLifelines();
-      }
-      function itemLabel(sec, item) {
-        var p = item.part || lastPartName(sec);
-        return sec.skill + (p && p !== sec.skill ? " · " + p.replace(/^.*· /, "") : "");
-      }
 
       /* ================= SHORT ANSWERS (Reading 2) ================= */
       function normAnswer(s) {
@@ -1780,34 +1680,6 @@
         fb.innerHTML = "💾 Saved! You can change it any time — all answers are marked when you finish the room.";
         renderQNav();
         $("qProgressBar").style.width = (answeredCount(state.secIdx) / SECTIONS[state.secIdx].items.length * 100) + "%";
-      }
-      function finishShort(raw, correct, secondTry) {
-        var item = currentItem(), sec = SECTIONS[state.secIdx];
-        state.locked = true;
-        var si = $("shortInput");
-        si.disabled = true; si.className = correct ? "good" : "bad";
-        $("shortCheckBtn").disabled = true;
-        state.answeredInSection[state.secIdx] += 1;
-        if (correct) { state.totalScore += 1; state.sectionScore[state.secIdx] += 1; }
-        state.results.push({
-          section: sec.skill, label: itemLabel(sec, item),
-          q: item.q, transcript: null, readingText: item.passage ? item.passage.replace(/<[^>]+>/g, "") : null,
-          chosen: raw.trim(), correctText: item.answerText, correct: correct, secondTry: secondTry
-        });
-        var fb = $("feedbackBox");
-        if (correct) {
-          sndGood();
-          fb.className = "feedback show good";
-          fb.innerHTML = (secondTry ? "✔ Well done — you got it on your second try! " : "✔ Correct! Great work! ") + "That's 1 mark. 🌟";
-        } else {
-          sndBad();
-          fb.className = "feedback show bad";
-          fb.innerHTML = "✗ The correct answer is: <b>" + item.answerText + "</b>. Never mind — keep going! 💪";
-        }
-        $("qProgressBar").style.width = (state.answeredInSection[state.secIdx] / sec.items.length * 100) + "%";
-        var last = state.qIdx === sec.items.length - 1;
-        setNextState(last);
-        renderLifelines();
       }
       $("shortCheckBtn").addEventListener("click", checkShort);
       $("shortInput").addEventListener("input", function () { saveShortAnswer(); renderQNav(); });

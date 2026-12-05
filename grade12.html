@@ -1266,7 +1266,7 @@
       function enterSection(i) {
         state.secIdx = i;
         stopAudio();
-        l2SheetActive = false; /* rebuild the Listening 2 sheet fresh on every entry */
+        l1SheetActive = false; l2SheetActive = false; /* rebuild the listening sheets fresh on every entry */
         if (SECTIONS[i].writing) { enterWriting(); return; }
         state.qIdx = firstUnanswered(i);
         showView("view-room");
@@ -1292,7 +1292,7 @@
         renderQNav();
       }
       function saveShortAnswer() {
-        if (l2SheetActive) return; /* the Listening 2 sheet saves its own boxes live as the student types */
+        if (l1SheetActive || l2SheetActive) return; /* the listening sheets save their own answers live */
         var it = currentItem();
         if (it && (it.kind === "short" || it.kind === "listenShort")) {
           state.answers[state.secIdx][state.qIdx] = $("shortInput").value;
@@ -1332,6 +1332,18 @@
           if (blk) blk.scrollIntoView({ block: "start", behavior: "smooth" });
           return;
         }
+        /* Same for the Listening 1 sheet: moving between its questions
+           only moves the highlight and scrolls — the recording keeps
+           playing and nothing is re-drawn. */
+        if (l1SheetActive && isL1Item(state.secIdx, state.qIdx)) {
+          renderQNav();
+          markSheetCurrent();
+          $("prevBtn").disabled = state.qIdx === 0;
+          $("nextBtn").disabled = state.qIdx === sec.items.length - 1;
+          var blk1 = document.getElementById("l1q-" + state.qIdx);
+          if (blk1) blk1.scrollIntoView({ block: "start", behavior: "smooth" });
+          return;
+        }
         state.locked = false; state.secondTry = false;
         state.eliminated = state.elim[state.secIdx][state.qIdx];
         var savedA = state.answers[state.secIdx][state.qIdx];
@@ -1342,11 +1354,15 @@
         $("roomSkill").textContent = sec.skill + " · " + sec.marks + " marks · 🔑 × " + sec.keys + " for finishing this room";
         state.answeredInSection[state.secIdx] = answeredCount(state.secIdx);
         $("qProgressBar").style.width = (state.answeredInSection[state.secIdx] / sec.items.length * 100) + "%";
-        /* Listening 2 is answered on ONE sheet — one Listen button, the
-           whole recording, every question visible together (renderL2Sheet). */
+        /* BOTH listening parts are answered on ONE sheet each — one Listen
+           button per part, the whole recording, every question of that part
+           visible together, exactly like the real exam paper
+           (renderL1Sheet / renderL2Sheet). No paging inside listening. */
+        if (isL1Item(state.secIdx, state.qIdx)) { renderL1Sheet(sec); return; }
         if (isL2Item(state.secIdx, state.qIdx)) { renderL2Sheet(sec); return; }
         /* single-question screen: make sure the sheet furniture is hidden
            and everything it hid is shown again */
+        l1SheetActive = false;
         l2SheetActive = false;
         $("l2Sheet").style.display = "none";
         $("qCount").style.display = "";
@@ -1430,18 +1446,26 @@
         renderQNav();
         renderLifelines();
       }
-      /* ================= LISTENING 2 — ONE SHEET, ONE RECORDING =================
-         Exactly like Listening 1's unified layout and like the real exam
-         paper: ONE Listen button plays the WHOLE Listening 2 recording
-         from start to finish through Web Audio, and every Listening 2
-         question — Part One short answers (items 8–11) and Part Two MCQ
-         (items 12–15) — sits on this single screen. The student shades
-         the exam-style circles and types the short answers WHILE the
-         recording plays; moving between the questions never stops the
-         sound. Everything is saved into state.answers (changeable any
-         time) and marked only at Finish the Room, like every other
-         question in the game. */
+      /* ================= LISTENING — ONE SHEET PER PART, ONE RECORDING =================
+         Like the real exam paper: each listening part is answered on ONE
+         sheet. ONE Listen button plays the WHOLE recording of that part
+         from start to finish through Web Audio, and every question of the
+         part sits on this single screen — Listening 1: the seven MCQ
+         (items 1–7); Listening 2: Part One short answers (items 8–11)
+         and Part Two MCQ (items 12–15). The student shades the exam-style
+         circles and types the short answers WHILE the recording plays,
+         tapping any answer in any question in any order; moving between
+         the questions never stops the sound. Everything is saved into
+         state.answers (changeable any time) and marked only when the
+         room is exited, like every other question in the game. Both
+         sheets share the #l2Sheet container and the l2-* styles. */
+      var l1SheetActive = false;
       var l2SheetActive = false;
+      function isL1Item(secIdx, qIdx) {
+        if (secIdx !== 0) return false;
+        var it = SECTIONS[0].items[qIdx];
+        return !!it && it.audio === L1_SCRIPT;
+      }
       function isL2Item(secIdx, qIdx) {
         if (secIdx !== 0) return false;
         var it = SECTIONS[0].items[qIdx];
@@ -1458,7 +1482,7 @@
         if (state.elim[state.secIdx][qIdx].indexOf(optIdx) !== -1) return;
         state.answers[state.secIdx][qIdx] = optIdx; /* saved, NOT marked — marking happens once, at Finish the Room */
         state.qIdx = qIdx;
-        var blk = document.getElementById("l2q-" + qIdx);
+        var blk = document.getElementById("l2q-" + qIdx) || document.getElementById("l1q-" + qIdx);
         if (blk) {
           var opts = blk.querySelectorAll(".opt"), bubs = blk.querySelectorAll(".gb");
           for (var d = 0; d < opts.length; d++) opts[d].classList.toggle("selected", d === optIdx);
@@ -1468,6 +1492,7 @@
         refreshProgress();
       }
       function renderL2Sheet(sec) {
+        l1SheetActive = false;
         l2SheetActive = true;
         /* hide the single-question furniture */
         $("partBanner").style.display = "none"; $("partBanner").innerHTML = "";
@@ -1554,6 +1579,92 @@
         $("nextBtn").disabled = state.qIdx === sec.items.length - 1;
         renderQNav();
       }
+      /* ================= LISTENING 1 — ONE SHEET, ONE RECORDING =================
+         The same one-sheet layout as Listening 2 and as the real exam
+         paper: ONE Listen button plays the WHOLE Listening 1 conversation
+         from start to finish, and all seven questions (items 1–7) sit on
+         this single screen with their options — and their picture, where
+         the paper has one. The student taps any option in any question,
+         in any order, WHILE the recording plays; every tap only shades
+         the exam-style circle and saves the answer (changeable any time),
+         and marking still happens once, when the room is exited. */
+      function renderL1Sheet(sec) {
+        l2SheetActive = false;
+        l1SheetActive = true;
+        /* hide the single-question furniture */
+        $("partBanner").style.display = "none"; $("partBanner").innerHTML = "";
+        $("passageBox").style.display = "none"; $("passageBox").innerHTML = "";
+        $("picBox").style.display = "none";
+        $("qCount").style.display = "none";
+        $("qText").style.display = "none";
+        $("optionsBox").style.display = "none"; $("optionsBox").innerHTML = "";
+        $("checkRow").className = "check-row";
+        $("shortBox").className = "short-box";
+        $("hintBox").className = "hint-box"; $("hintBox").innerHTML = "";
+        var fb = $("feedbackBox"); fb.className = "feedback"; fb.innerHTML = ""; fb.style.background = ""; fb.style.color = "";
+        $("lifelinesBox").style.display = "none";
+        $("finishConfirm").className = "finish-confirm";
+        /* ONE Listen button for the whole Listening 1 recording */
+        $("audioBox").style.display = "flex";
+        var firstL1 = null;
+        sec.items.forEach(function (it) { if (firstL1 === null && it.audio === L1_SCRIPT) firstL1 = it; });
+        preparePlayer(firstL1);
+        var n = state.plays[state.secIdx + "-L1"] || 0;
+        var btn = $("listenBtn");
+        btn.textContent = n > 0 ? "🔁 Listen Again" : "▶ Listen";
+        btn.classList.remove("playing");
+        $("playsCount").textContent = n > 0 ? "Listened " + n + "×" : "";
+        /* build the sheet: every Listening 1 question on one screen */
+        var letters = ["A", "B", "C", "D", "E", "F"], html = "";
+        html += '<div class="l2-head">🎧 <b>Listening 1 — one page, one recording.</b> Press <b>▶ Listen</b> once: the whole conversation plays from start to finish without stopping. All seven questions are on this page — shade the circles <b>while you listen</b>, exactly like the real exam paper. Tap any answer in any question, in any order — you can change any answer until you exit the room.</div>';
+        sec.items.forEach(function (it, idx) {
+          if (it.audio !== L1_SCRIPT) return;
+          if (it.part) html += '<div class="part-banner" style="display:block; margin-top:.4rem">' + it.partText + "</div>";
+          html += '<div class="l2-block' + (idx === state.qIdx ? " current" : "") + '" id="l1q-' + idx + '" data-q="' + idx + '">';
+          html += '<p class="q-count">Item ' + (it.num || (idx + 1)) + " · 1 mark</p>";
+          if (it.pic) html += '<div class="pic-prompt" style="display:block"><span class="big-pic">' + it.pic + '</span><span class="pic-cap">' + (it.picCaption || "") + "</span></div>";
+          html += '<p class="l2-qtext">' + it.q.replace(/________/g, '<span class="blank">________</span>').replace(/\n/g, "<br>") + "</p>";
+          html += '<div class="bubble-grid" role="group" aria-label="Answer sheet for item ' + (it.num || (idx + 1)) + '"><span class="bg-num">' + (it.num || (idx + 1)) + "</span>";
+          it.options.forEach(function (_, oi) {
+            html += '<button type="button" class="gb" data-q="' + idx + '" data-bub="' + oi + '" aria-label="Answer ' + letters[oi] + '">' + letters[oi] + "</button>";
+          });
+          html += '<span class="bg-cap">Answer sheet — shade one circle</span></div>';
+          html += '<div class="options' + (it.options.length <= 2 ? " two-col" : "") + '">';
+          it.options.forEach(function (opt, oi) {
+            html += '<button type="button" class="opt" data-q="' + idx + '" data-opt="' + oi + '"><span class="letter">' + letters[oi] + '</span><span>' + opt + "</span></button>";
+          });
+          html += "</div>";
+          html += "</div>";
+        });
+        var sheet = $("l2Sheet");
+        sheet.innerHTML = html;
+        sheet.style.display = "block";
+        /* restore this sheet's saved state: 50:50 removals + shaded circles */
+        sec.items.forEach(function (it, idx) {
+          if (it.audio !== L1_SCRIPT) return;
+          var blk = document.getElementById("l1q-" + idx); if (!blk) return;
+          var elim = state.elim[state.secIdx][idx], sv2 = state.answers[state.secIdx][idx];
+          var opts = blk.querySelectorAll(".opt"), bubs = blk.querySelectorAll(".gb");
+          elim.forEach(function (ei) {
+            if (opts[ei]) { opts[ei].classList.add("eliminated"); opts[ei].disabled = true; }
+            if (bubs[ei]) { bubs[ei].classList.add("eliminated"); bubs[ei].disabled = true; }
+          });
+          if (typeof sv2 === "number") {
+            if (opts[sv2]) opts[sv2].classList.add("selected");
+            if (bubs[sv2]) bubs[sv2].classList.add("shaded");
+          }
+        });
+        /* wire the sheet's controls: bubbles + option rows shade and save,
+           for any question, in any order */
+        var sOpts = sheet.querySelectorAll(".opt");
+        for (var o = 0; o < sOpts.length; o++) sOpts[o].addEventListener("click", function () { sheetSelect(parseInt(this.getAttribute("data-q"), 10), parseInt(this.getAttribute("data-opt"), 10)); });
+        var sBubs = sheet.querySelectorAll(".gb");
+        for (var u = 0; u < sBubs.length; u++) sBubs[u].addEventListener("click", function () { sheetSelect(parseInt(this.getAttribute("data-q"), 10), parseInt(this.getAttribute("data-bub"), 10)); });
+        $("nextRow").className = "next-row show";
+        $("prevBtn").disabled = state.qIdx === 0;
+        $("nextBtn").disabled = state.qIdx === sec.items.length - 1;
+        renderQNav();
+      }
       function lastPartName(sec) {
         for (var i = state.qIdx; i >= 0; i--) { if (sec.items[i].part) return sec.items[i].part; }
         return sec.skill;
@@ -1565,7 +1676,7 @@
         var btn = this;
         playListening(item, btn, function () {
           /* count the listen only when the sound actually starts */
-          var key = l2SheetActive ? state.secIdx + "-L2" : state.secIdx + "-" + state.qIdx;
+          var key = l1SheetActive ? state.secIdx + "-L1" : l2SheetActive ? state.secIdx + "-L2" : state.secIdx + "-" + state.qIdx;
           state.plays[key] = (state.plays[key] || 0) + 1;
           $("playsCount").textContent = "Listened " + state.plays[key] + "×";
         });

@@ -273,7 +273,7 @@
       .opt-btn:disabled { cursor: default; opacity: 1; }
       .opt-btn.eliminated { opacity: .32; text-decoration: line-through; }
 
-      /* ---------- Listening 2 combined screen (all five statements) ---------- */
+      /* ---------- Listening combined screens (all questions of a part) ---------- */
       .stmt-list { display: grid; margin-top: 4px; }
       .stmt { padding: 14px 2px 6px; border-top: 1.5px dashed var(--line); }
       .stmt:first-child { border-top: none; padding-top: 6px; }
@@ -952,12 +952,15 @@
         var removed = wrongIdx.slice(0, removeCount);
         var d = draft();
         removed.forEach(function (i) { if (d.eliminated.indexOf(i) < 0) d.eliminated.push(i); });
+        // On a combined listening screen several questions share the same
+        // data-idx values, so look inside the anchor question's block.
+        var scope = document.querySelector('.stmt[data-stmt="' + state.qIndex + '"]') || document;
         removed.forEach(function (i) {
-          var btn = document.querySelector('.opt-btn[data-idx="' + i + '"]');
+          var btn = scope.querySelector('.opt-btn[data-idx="' + i + '"]');
           if (btn) { btn.classList.add("eliminated"); btn.disabled = true; }
         });
         if (state.pendingPick !== null && removed.indexOf(state.pendingPick) >= 0) {
-          var sel = document.querySelector('.opt-btn[data-idx="' + state.pendingPick + '"]');
+          var sel = scope.querySelector('.opt-btn[data-idx="' + state.pendingPick + '"]');
           if (sel) sel.classList.remove("selected");
           state.pendingPick = null;
           d.pick = null;
@@ -997,8 +1000,7 @@
       return out;
     }
 
-    // Listening 2 as ONE exam screen, the same way as Listening 1 in the
-    // other Treasure House games: a single Listen button plays the whole
+    // Listening 2 as ONE exam screen, the same way as Listening 1 above:
     // Part 2 conversation continuously through the Web Audio engine, and
     // all five True/False statements (questions 6-10) stay visible
     // together on the same screen. Each statement is answered by shading
@@ -1007,6 +1009,58 @@
     // Picks live in the per-question drafts, can be changed freely, and
     // are marked only at Finish Room, exactly like every other question.
     function isL2Index(i) { return room() && room().id === "listening" && i >= 5; }
+    function isL1Index(i) { return room() && room().id === "listening" && i < 5; }
+    // Both indices on the same combined listening screen (all of
+    // Listening 1 together, or all of Listening 2 together).
+    function sameListenGroup(a, b) {
+      return (isL1Index(a) && isL1Index(b)) || (isL2Index(a) && isL2Index(b));
+    }
+
+    // Listening 1 as ONE exam screen, exactly like Listening 2 below and
+    // like the real paper: all five questions (1-5) stay visible together
+    // on the same screen, each with its A/B/C bubbles. The single Listen
+    // button plays the whole of Part 1 — the five short dialogues one
+    // after another, in order, through the same Web Audio engine — and
+    // the student can shade an answer for ANY question, in ANY order,
+    // while it plays or after it ends. Shading a bubble never stops the
+    // sound; picks live in the per-question drafts, can be changed
+    // freely, and are marked only at Finish Room.
+    function renderListening1(r) {
+      var first = 0, last = 4;
+      var srcs = r.questions.slice(first, last + 1).map(function (q) { return q.audio; });
+      var count = state.listens[srcs[0]] || 0;
+      var noteText = "Listen to the five short dialogues, one after another. All five questions are on this screen — shade an answer for each one while it plays, or after it ends. You can change any answer any time until you open the Treasure Door.";
+      var letters = ["A", "B", "C"];
+      var html = '<div class="q-meta">Listening 1 · Questions ' + (first + 1) + "–" + (last + 1) + " of " + r.questions.length + " · " + (last - first + 1) + ' marks</div>';
+      html += '<div class="listen-box">' +
+        '<button type="button" class="listen-btn" data-src="' + srcs[0] + '" data-seq="' + srcs.join(",") + '" data-note="' + noteText + '">' + PLAY_SVG + "<span>Listen</span></button>" +
+        '<div class="listen-note">' + noteText +
+        (count ? "<br>Listened " + count + "×" : "") + "</div></div>";
+      html += '<div class="stmt-list">' + r.questions.slice(first, last + 1).map(function (q, i) {
+        var d = state.rooms[r.id].drafts[i];
+        return '<div class="stmt' + (d.pick !== null ? " done" : "") + '" data-stmt="' + i + '">' +
+          '<div class="stmt-text"><span class="stmt-num">' + (i + 1) + ".</span> " + esc(q.q) + "</div>" +
+          '<div class="options">' + q.options.map(function (opt, j) {
+            var elim = d.eliminated.indexOf(j) >= 0;
+            return '<button type="button" class="opt-btn' + (d.pick === j ? " selected" : "") + (elim ? " eliminated" : "") + '" data-q="' + i + '" data-idx="' + j + '"' + (elim ? " disabled" : "") + '><span class="ol">' + letters[j] + "</span><span>" + esc(opt) + "</span></button>";
+          }).join("") + "</div></div>";
+      }).join("") + "</div>";
+      html += '<div class="hint-box" id="hint-box"></div>';
+      html += '<div class="feedback" id="feedback"></div>';
+      $("q-card").innerHTML = html;
+
+      var lb = document.querySelector(".listen-btn");
+      if (lb) lb.addEventListener("click", function () { toggleListen(lb); });
+      Array.prototype.forEach.call(document.querySelectorAll(".opt-btn[data-q]"), function (b) {
+        b.addEventListener("click", function () { pickGroupOption(b); });
+      });
+      var d = draft();
+      if (d.hint) {
+        var hb = $("hint-box");
+        if (hb) { hb.textContent = "Hint: " + question().hint; hb.classList.add("show"); }
+      }
+      renderSheet();
+    }
 
     // Moving the anchor inside the combined screen (sheet highlight,
     // Next/Previous state, Hint helper) without re-rendering the card —
@@ -1062,12 +1116,15 @@
       renderSheet();
     }
 
-    // Shading a bubble on the combined Listening 2 screen: the pick is
-    // stored in that statement's own draft and the screen is updated in
-    // place — no re-render, so the playing conversation keeps going.
+    // Shading a bubble on a combined listening screen (Listening 1 or
+    // Listening 2): the pick is stored in that question's own draft and
+    // the screen is updated in place — no re-render, so a recording that
+    // is playing keeps going.
     function pickGroupOption(btn) {
       var i = parseInt(btn.getAttribute("data-q"), 10);
-      var idx = btn.getAttribute("data-val") === "true" ? 0 : 1;
+      var idx;
+      if (btn.hasAttribute("data-val")) idx = btn.getAttribute("data-val") === "true" ? 0 : 1;
+      else idx = parseInt(btn.getAttribute("data-idx"), 10);
       var r = room();
       state.rooms[r.id].drafts[i].pick = idx;
       var stmt = btn.closest(".stmt");
@@ -1094,7 +1151,9 @@
       $("next-btn").disabled = state.qIndex >= r.questions.length - 1;
       $("prev-btn").disabled = state.qIndex <= 0;
 
-      // Listening 2 is one combined screen (see renderListening2 above).
+      // Listening 1 and Listening 2 are each one combined screen
+      // (see renderListening1 / renderListening2 above).
+      if (isL1Index(state.qIndex)) { renderListening1(r); return; }
       if (isL2Index(state.qIndex)) { renderListening2(r); return; }
 
       var html = "";
@@ -1249,7 +1308,58 @@
       var p = player.play();
       if (p && typeof p.catch === "function") p.catch(function () {});
     }
+    // Listening 1 has five separate short recordings, one per question.
+    // Its combined screen carries ONE Listen button (data-seq lists the
+    // five clips): a tap plays the whole of Part 1 — the dialogues one
+    // after another, in order, each clip exactly as recorded — through
+    // the same Web Audio engine; tapping again stops. The chain runs
+    // through startBufferSource, so listen counts and the button state
+    // behave exactly like a single-clip Listen; stopCurrentSource()
+    // nulls the current source's onended, which halts the chain when
+    // the student stops it or leaves the screen.
+    var seqToken = 0;
+    function toggleListenSeq(btn) {
+      var list = btn.getAttribute("data-seq").split(",");
+      if (btn.classList.contains("playing") && currentSource) { // tap again to stop
+        seqToken++;
+        stopCurrentSource();
+        return;
+      }
+      stopCurrentSource();
+      hideNativePlayer();
+      var ctx = ensureCtx();
+      if (!ctx) { nativeFallback(list[0], btn); return; }
+      if (ctx.state === "suspended") { try { ctx.resume(); } catch (e) {} }
+      var token = ++seqToken;
+      btn.classList.add("playing");
+      setListenLabel(btn, true);
+      playSeqClip(btn, list, 0, token);
+    }
+    function playSeqClip(btn, list, pos, token) {
+      if (pos >= list.length) return;
+      var src = list[pos];
+      loadBuffer(src, function (buf) {
+        if (token !== seqToken || !btn.isConnected) return;
+        if (!buf) {
+          btn.classList.remove("playing");
+          setListenLabel(btn, false);
+          nativeFallback(src, btn);
+          return;
+        }
+        if (actx && actx.state === "suspended") { try { actx.resume(); } catch (e) {} }
+        startBufferSource(src, buf, btn);
+        var s = currentSource;
+        if (s) {
+          var prev = s.onended;
+          s.onended = function () {
+            if (prev) prev();
+            if (token === seqToken && btn.isConnected) playSeqClip(btn, list, pos + 1, token);
+          };
+        }
+      });
+    }
     function toggleListen(btn) {
+      if (btn.hasAttribute("data-seq")) { toggleListenSeq(btn); return; }
       var src = btn.getAttribute("data-src");
       if (currentSrc === src && currentSource) { // tap again to stop
         stopCurrentSource();
@@ -1382,10 +1492,11 @@
     function goToQuestion(i) {
       var r = room();
       if (i < 0 || i >= r.questions.length) return;
-      // Moving between the five Listening 2 statements stays on the same
-      // combined screen: only the anchor changes (sheet highlight, Hint)
-      // and the conversation keeps playing — nothing is re-rendered.
-      if (isL2Index(state.qIndex) && isL2Index(i)) {
+      // Moving between questions of the same combined listening screen
+      // (within Listening 1, or within Listening 2) stays on that screen:
+      // only the anchor changes (sheet highlight, Hint) and a recording
+      // that is playing keeps going — nothing is re-rendered.
+      if (sameListenGroup(state.qIndex, i)) {
         syncGroupAnchor(i);
         renderSheet();
         return;

@@ -278,6 +278,13 @@
       .l2-stem .blank{color:var(--gold-deep); letter-spacing:.1em}
       .l2-opts{display:grid; grid-template-columns:1fr; gap:.55rem}
       @media (min-width:641px){ .l2-opts{grid-template-columns:1fr 1fr 1fr} }
+      /* Listening room: BOTH parts on ONE continuous sheet, like the real
+         paper — Part 1 (grid) then Part 2 (questions 6–10), each with its
+         own Listen button, no page-turning between or inside the parts */
+      .lpart{margin-bottom:.4rem}
+      .lpart + .lpart{margin-top:1.7rem; border-top:3px dashed var(--gold); padding-top:1.5rem}
+      .lpart .part-banner{margin-bottom:1rem}
+      .lpart .audio-box{margin-bottom:1rem}
       /* the answer sheet doubles as the room navigator */
       .answer-sheet td.snum[data-jump], .answer-sheet td.swrite[data-jump]{cursor:pointer}
       .answer-sheet td.snum[data-jump]:hover{background:#ffe08a}
@@ -1007,10 +1014,13 @@
       }
       function decodeAllParts() { decodePart(1, null); decodePart(2, null); }
       function audioMsg(text) {
-        var m = $("audioMsg");
-        if (!m) return;
-        if (text) { m.textContent = text; m.style.display = "block"; }
-        else { m.textContent = ""; m.style.display = "none"; }
+        /* every audio box on the sheet (the room box + one per Listening
+           part) carries its own message line — update them all */
+        var msgs = document.querySelectorAll(".audio-msg");
+        for (var i = 0; i < msgs.length; i++) {
+          if (text) { msgs[i].textContent = text; msgs[i].style.display = "block"; }
+          else { msgs[i].textContent = ""; msgs[i].style.display = "none"; }
+        }
       }
       function partAudioURL(part) {
         if (audioURLs[part]) return audioURLs[part];
@@ -1221,6 +1231,12 @@
         $("roomTitle").textContent = sec.emoji + " " + sec.name;
         $("roomSkill").textContent = sec.skill + " · " + sec.marks + " marks · 🔑 × " + sec.keys + " for finishing this room";
         updateProgress();
+        /* LISTENING is different: the WHOLE section — Part 1 AND Part 2 —
+           is rendered as ONE continuous sheet, like the real exam paper.
+           All ten questions are on the screen together; there is no
+           Previous/Next page-turning inside Listening at all. */
+        if (sec.id === "listening") { renderListeningSheet(sec); return; }
+        $("arrowNav").style.display = "";
         /* part banner */
         if (item.part) { $("partBanner").style.display = "block"; $("partBanner").innerHTML = item.partText; }
         else { $("partBanner").style.display = "none"; $("partBanner").innerHTML = ""; }
@@ -1324,13 +1340,15 @@
           if (it.kind === "l2grid") it.questions.forEach(function (sq) { maxOpts = Math.max(maxOpts, sq.options.length); });
         });
         var ans = state.answers[state.secIdx] || {};
-        var html = '<div class="sheet-title">📝 Answer Sheet — shade ONE circle for each question. You can change any answer any time before you open the Treasure Door — even after finishing the room. Tap a question number to jump to it!</div>';
+        var html = '<div class="sheet-title">📝 Answer Sheet — shade ONE circle for each question. You can change any answer any time before you open the Treasure Door — even after finishing the room.' + (sec.id === "listening" ? " Every Listening question is on the sheet above — answer them in any order!" : " Tap a question number to jump to it!") + "</div>";
         html += '<table><thead><tr><th class="snum">Q</th>';
         for (var c = 0; c < maxOpts; c++) html += "<th>" + letters[c] + "</th>";
         html += "</tr></thead><tbody>";
         var dispNo = 1;
         sec.items.forEach(function (it, qi) {
-          var isCur = qi === state.qIdx;
+          /* in the Listening room the whole section is one sheet, so BOTH
+             parts' rows stay live and tappable in the sheet at all times */
+          var isCur = qi === state.qIdx || (sec.id === "listening" && (it.kind === "grid" || it.kind === "l2grid"));
           if (it.kind === "grid") {
             /* the Listening 1 grid expands into its five rows (1–5) */
             it.rows.forEach(function (row, r) {
@@ -1402,11 +1420,73 @@
         for (var j = 0; j < jumpEls.length; j++) jumpEls[j].addEventListener("click", function () { jumpToQuestion(parseInt(this.getAttribute("data-jump"), 10)); });
       }
       function jumpToQuestion(qi) {
+        /* Listening is one sheet — every question is already on screen */
+        if (SECTIONS[state.secIdx].id === "listening") return;
         if (qi === state.qIdx) return;
         state.qIdx = qi;
         renderQuestion();
         var rt = document.querySelector("#view-room .room-top");
         if (rt && rt.scrollIntoView) rt.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      /* ================= LISTENING — ONE SHEET FOR THE WHOLE SECTION =================
+         Both Listening parts live on ONE screen, exactly like the paper
+         exam: Part 1 (the picture-matching grid, Questions 1–5) followed
+         by Part 2 (the interview questions 6–10), each part with its own
+         banner, its own ONE Listen button playing that part's original
+         full recording, and all of its questions visible together. The
+         student can tap any choice in any question, in any order, while
+         a recording plays — answering never stops the sound — and can
+         change any answer freely. Nothing is marked until Exit the Room.
+         The Previous/Next arrows are hidden in this room: there is no
+         pagination inside Listening. */
+      function partAudioHTML(part) {
+        var n = state.plays[state.secIdx + "-p" + part] || 0;
+        return '<div class="audio-box"><button type="button" class="listen-btn part-listen" data-part="' + part + '">' + (n > 0 ? "🔁 Listen Again" : "▶ Listen") + "</button>" +
+          '<span class="audio-note">🎧 Listen carefully — you cannot see the words! Press Listen again if you need to hear it one more time.</span>' +
+          '<span class="plays">' + (n > 0 ? "Listened " + n + "×" : "") + "</span>" +
+          '<span class="audio-msg" role="alert" style="display:none"></span></div>';
+      }
+      function renderListeningSheet(sec) {
+        state.qIdx = 0;
+        $("partBanner").style.display = "none"; $("partBanner").innerHTML = "";
+        $("audioBox").style.display = "none";
+        $("passageBox").style.display = "none"; $("passageBox").innerHTML = "";
+        $("picBox").style.display = "none";
+        $("arrowNav").style.display = "none";
+        $("qCount").textContent = "Listening · Questions 1–" + sectionSpan(sec) + " of " + sectionSpan(sec) + " · " + sec.marks + " marks — the whole Listening paper on ONE sheet";
+        $("qText").innerHTML = "🎧 Both parts of the Listening exam are on this ONE sheet — Questions 1–10, all visible together, just like the real paper. Press a part's <b>Listen</b> button and answer its questions in ANY order while it plays: tap any circle, in any question, and change any answer freely. Nothing is marked until you press <b>Exit the Room</b>.";
+        var gItem = sec.items[0], lItem = sec.items[1];
+        var html = '<div class="lpart"><div class="part-banner">' + gItem.partText + "</div>" + partAudioHTML(gItem.audioPart || 1) +
+          '<p class="q-count">' + gItem.part + " · Questions 1–5 of " + sectionSpan(sec) + ' · 5 marks</p>' +
+          '<p class="q-text">' + gItem.q + '</p><div id="lgridHost"></div></div>';
+        html += '<div class="lpart"><div class="part-banner">' + lItem.partText + "</div>" + partAudioHTML(lItem.audioPart || 2) +
+          '<p class="q-count">' + lItem.part + " · Questions 6–10 of " + sectionSpan(sec) + ' · 5 marks</p>' +
+          '<p class="q-text">' + lItem.q + '</p><div id="l2Host"></div></div>';
+        var ob = $("optionsBox");
+        ob.style.display = "";
+        ob.className = "options single";
+        ob.innerHTML = html;
+        $("shortBox").className = "short-box";
+        renderGrid($("lgridHost"), gItem);
+        renderL2($("l2Host"), lItem);
+        var pbtns = ob.querySelectorAll(".part-listen");
+        for (var pb = 0; pb < pbtns.length; pb++) {
+          pbtns[pb].addEventListener("click", function () {
+            var part = parseInt(this.getAttribute("data-part"), 10), btn = this;
+            playPart(part, btn, function () {
+              /* count the listen only when the sound actually starts */
+              var key = state.secIdx + "-p" + part;
+              state.plays[key] = (state.plays[key] || 0) + 1;
+              var pl = btn.parentNode.querySelector(".plays");
+              if (pl) pl.textContent = "Listened " + state.plays[key] + "×";
+            });
+          });
+        }
+        $("hintBox").className = "hint-box"; $("hintBox").innerHTML = "";
+        var fb = $("feedbackBox"); fb.className = "feedback"; fb.innerHTML = ""; fb.style.background = ""; fb.style.color = "";
+        renderAnswerSheet();
+        renderLifelines();
       }
 
       /* ================= LISTENING 1 MATCHING GRID =================
@@ -1494,7 +1574,7 @@
       function renderL2(ob, item) {
         var letters = ["A", "B", "C", "D", "E", "F"];
         if (!state.l2Sel) state.l2Sel = [null, null, null, null, null];
-        var startNo = itemStartNo(SECTIONS[state.secIdx], state.qIdx);
+        var startNo = itemStartNo(SECTIONS[state.secIdx], SECTIONS[state.secIdx].items.indexOf(item));
         var html = "";
         item.questions.forEach(function (sq, si) {
           html += '<div class="l2-block"><div class="l2-num">Question ' + (startNo + si) + ' of ' + sectionSpan(SECTIONS[state.secIdx]) + ' · 1 mark</div>';

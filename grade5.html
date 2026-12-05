@@ -561,7 +561,7 @@
             <button class="ll" id="llChance"><span class="ic">🔁</span> Second Chance <small>· answers are marked at the end of the room</small></button>
           </div>
         </div>
-        <div class="q-arrownav" aria-label="Previous and next question">
+        <div class="q-arrownav" id="qArrowNav" aria-label="Previous and next question">
           <button class="btn btn-ghost arrow-nav-btn" id="prevBtn"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 12H5.5M5.5 12l6.5-6.5M5.5 12l6.5 6.5" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg> Previous</button>
           <button class="btn btn-teal arrow-nav-btn" id="nextBtn">Next Question <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12h14.5M18.5 12L12 5.5M18.5 12L12 18.5" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
@@ -1244,6 +1244,9 @@
         if (sec.id === "listening" && state.qIdx >= 5) { renderGrid2Task(); return; }
         state.gridActive = false;
         state.grid2Active = false;
+        /* the Previous/Next arrow row belongs to the paged rooms only —
+           it is restored here and hidden on the listening sheets below */
+        var an0 = $("qArrowNav"); if (an0) an0.style.display = "";
         $("lifelinesBox").style.display = "";
         stopSpeak();
         /* free navigation: restore this question's recorded answer and any
@@ -1406,6 +1409,11 @@
         $("hintBox").className = "hint-box"; $("hintBox").innerHTML = "";
         var fb = $("feedbackBox"); fb.className = "feedback"; fb.innerHTML = ""; fb.style.background = ""; fb.style.color = "";
         $("lifelinesBox").style.display = "none";
+        /* NO pagination inside Listening: this sheet holds all five
+           dialogues at once, so the Previous/Next Question arrows are
+           hidden — the only way onward is the 6–10 part chip above or
+           Exit the Room below, exactly like turning over the exam paper */
+        var an1 = $("qArrowNav"); if (an1) an1.style.display = "none";
         renderQNav();
       }
       function refreshGridShading() {
@@ -1489,6 +1497,9 @@
         $("hintBox").className = "hint-box"; $("hintBox").innerHTML = "";
         var fb = $("feedbackBox"); fb.className = "feedback"; fb.innerHTML = ""; fb.style.background = ""; fb.style.color = "";
         $("lifelinesBox").style.display = "none";
+        /* same rule on the Listening 2 sheet: all five questions are on
+           this one screen, so no Previous/Next Question pagination */
+        var an2 = $("qArrowNav"); if (an2) an2.style.display = "none";
         renderQNav();
       }
       function refreshL2Shading() {
@@ -1641,10 +1652,18 @@
         var nav = $("qNav");
         if (!nav) return;
         var stops = roomStops(state.secIdx), cur = currentStopIndex();
-        var html = '<span class="qn-label">🗺️ Answer in ANY order — tap a number to jump. Nothing is marked until you press <b>Exit the Room</b>.</span>';
+        /* In the Listening Room the two chips are not question numbers —
+           they are the two parts of ONE exam paper (Listening 1 and
+           Listening 2), each part a single sheet with all its questions
+           on it; the label says exactly that. */
+        var isListening = SECTIONS[state.secIdx].id === "listening";
+        var html = isListening
+          ? '<span class="qn-label">🎧 <b>One listening paper, two parts.</b> Tap <b>1–5</b> or <b>6–10</b> to move between the parts — on each part, <b>every question is on the sheet in front of you</b>: press Listen and shade any bubble, in any question, in any order. Nothing is marked until you press <b>Exit the Room</b>.</span>'
+          : '<span class="qn-label">🗺️ Answer in ANY order — tap a number to jump. Nothing is marked until you press <b>Exit the Room</b>.</span>';
         stops.forEach(function (st, si) {
           var cls = "qn" + (si === cur ? " current" : "") + (stopAnswered(st, state.secIdx) ? " answered" : "");
-          html += '<button class="' + cls + '" data-stop="' + si + '" aria-label="Jump to question ' + st.label + '">' + st.label + "</button>";
+          var aria = isListening ? "Go to the Listening part with questions " + st.label : "Jump to question " + st.label;
+          html += '<button class="' + cls + '" data-stop="' + si + '" aria-label="' + aria + '">' + st.label + "</button>";
         });
         nav.innerHTML = html;
         var btns = nav.querySelectorAll(".qn");

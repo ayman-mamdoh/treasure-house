@@ -290,7 +290,7 @@
       }
       .q-nav .qn.answered{border-color:var(--teal); background:var(--teal-soft); color:var(--teal-deep)}
       .q-nav .qn.current{border-color:var(--gold-deep); background:var(--gold-soft); color:var(--ink); box-shadow:0 0 0 3px color-mix(in srgb, var(--gold) 35%, transparent)}
-      /* ---------- Listening 2 single exam sheet ---------- */
+      /* ---------- Listening single exam sheet (both parts) ---------- */
       .sheet-task-head{
         background:var(--teal-soft); color:var(--teal-deep); border-radius:12px; padding:.6rem .9rem;
         font-weight:800; font-size:.95rem; margin:1.1rem 0 .7rem; line-height:1.45;
@@ -997,6 +997,9 @@
         if (!btn) return;
         btn.classList.remove("playing");
         btn.textContent = "\uD83D\uDD01 Listen Again";
+        /* On the Listening sheet the button also names the part it will
+           play — restore that label now the recording has ended. */
+        if (typeof isListenSheet === "function" && isListenSheet()) updateListenBox();
       }
       /* Playback path — Web Audio (the method confirmed working in the
          restricted phone web viewers): the recordings live in this page
@@ -1039,9 +1042,9 @@
         if (note) note.textContent = NOTE_DEFAULT;
       }
       function notePlayStarted() {
-        /* On the Listening 2 sheet the whole talk is ONE listening, so its
-           plays are counted once for the sheet, not per question. */
-        var key = isL2Sheet() ? state.secIdx + "-L2" : state.secIdx + "-" + state.qIdx;
+        /* On the Listening sheet each PART is one whole recording, so its
+           plays are counted once per part (L1 / L2), not per question. */
+        var key = isListenSheet() ? state.secIdx + listenPartKey(state.qIdx) : state.secIdx + "-" + state.qIdx;
         state.plays[key] = (state.plays[key] || 0) + 1;
         $("playsCount").textContent = "Listened " + state.plays[key] + "×";
       }
@@ -1246,27 +1249,38 @@
       }
       function currentItem() { return SECTIONS[state.secIdx].items[state.qIdx]; }
 
-      /* ============ LISTENING 2 — ONE EXAM SHEET ============
-         Listening 2 (the solar-energy talk) works exactly like the paper
-         exam: ONE screen holds every Listening 2 question at once, and ONE
-         Listen button plays the whole talk continuously through Web Audio.
-         The student shades bubbles / writes answers on the sheet while the
-         recording plays and after it ends — answering never stops the
-         sound — and everything is marked once, at Finish the Room. */
+      /* ============ LISTENING — ONE EXAM SHEET ============
+         The WHOLE Listening room works exactly like the paper exam: ONE
+         screen holds every question of BOTH parts at once — Listening 1
+         (Items 1–7, the Huda & Ali conversation) followed by Listening 2
+         (Items 8–15, the solar-energy talk). The student taps any bubble
+         in any question, in any order, while a recording plays and after
+         it ends — answering never stops the sound. The Listen button
+         plays the WHOLE recording of the part the current question
+         belongs to, from start to finish, exactly as before. Everything
+         is marked once, when the room is handed in at Exit the Room. */
+      var L1_START = (function () {
+        var items = SECTIONS[0].items;
+        for (var i = 0; i < items.length; i++) { if (items[i].part && items[i].part.indexOf("Listening 1") === 0) return i; }
+        return 0;
+      })();
       var L2_START = (function () {
         var items = SECTIONS[0].items;
         for (var i = 0; i < items.length; i++) { if (items[i].part && items[i].part.indexOf("Listening 2") === 0) return i; }
         return -1;
       })();
-      function isL2Sheet() { return state.secIdx === 0 && L2_START >= 0 && state.qIdx >= L2_START; }
+      var SHEET_START = L1_START;
+      function isListenSheet() { return state.secIdx === 0 && L2_START >= 0 && state.qIdx >= SHEET_START; }
+      function listenPartKey(idx) { return idx < L2_START ? "-L1" : "-L2"; }
+      function listenPartName(idx) { return idx < L2_START ? "Listening 1" : "Listening 2"; }
       var sheetShown = false;
 
       function renderQuestion() {
         var sec = SECTIONS[state.secIdx], item = currentItem();
         state.finishArmed = false;
-        /* Moving around inside the Listening 2 sheet must never cut the
+        /* Moving around inside the Listening sheet must never cut the
            recording — only leaving the sheet (or the room) stops it. */
-        if (!(sheetShown && isL2Sheet())) stopSpeak();
+        if (!(sheetShown && isListenSheet())) stopSpeak();
         /* Rooms NEVER lock: a finished room stays fully editable until
            the Treasure Door opens — answers can be changed and the room
            re-finished, and the new mark replaces the old one. */
@@ -1274,21 +1288,15 @@
         $("roomTitle").textContent = sec.emoji + " " + sec.name;
         $("roomSkill").textContent = sec.skill + " · " + sec.marks + " marks · 🔑 × " + sec.keys + " for finishing this room";
         $("qProgressBar").style.width = (answeredCount(state.secIdx) / sec.items.length * 100) + "%";
-        /* Listening 2: the whole part on ONE sheet (see renderSheet). */
-        if (isL2Sheet()) {
+        /* Listening: BOTH parts on ONE sheet (see renderSheet). */
+        if (isListenSheet()) {
           sheetShown = true;
           $("partBanner").style.display = "block";
-          $("partBanner").innerHTML = "🎧 <b>Listening 2 — the whole talk on one screen:</b> Press <b>Listen</b> once to hear the talk about the history of solar energy from start to finish, in one go. <b>All the questions are on this screen</b> — answer them while you listen and after it ends, exactly like the paper exam. <b>Task One (Items 8–11):</b> write a short answer — not more than FOUR WORDS or a number. <b>Task Two (Items 12–15):</b> shade <b>True</b> or <b>False</b>. Nothing is marked until you press <b>Exit the Room</b>.";
+          $("partBanner").innerHTML = "🎧 <b>Listening — the whole exam on one screen:</b> <b>All the questions of Listening 1 and Listening 2 are on this screen</b>, exactly like the paper exam. Tap any question, then press <b>Listen</b> to hear that part's recording from start to finish — and answer <b>any question, in any order</b>, while you listen and after it ends. <b>Listening 1 (Items 1–7):</b> a conversation between Huda and Ali — shade the correct option for each sentence. <b>Listening 2 (Items 8–15):</b> a talk about the history of solar energy — <b>Task One (Items 8–11):</b> write a short answer, not more than FOUR WORDS or a number; <b>Task Two (Items 12–15):</b> shade <b>True</b> or <b>False</b>. Nothing is marked until you press <b>Exit the Room</b>.";
           $("audioBox").style.display = "flex";
-          var sn = state.plays[state.secIdx + "-L2"] || 0;
-          var sbtn = $("listenBtn");
-          sbtn.textContent = sn > 0 ? "🔁 Listen Again" : "▶ Listen";
-          sbtn.classList.remove("playing");
-          $("playsCount").textContent = sn > 0 ? "Listened " + sn + "×" : "";
+          $("listenBtn").classList.remove("playing");
           hidePlayerFallback();
-          var sla = $("listenAudio");
-          var swant = trackUrl(item);
-          if (sla && sla.getAttribute("src") !== swant) { sla.src = swant; sla.load(); }
+          updateListenBox();
           $("passageBox").style.display = "none"; $("passageBox").innerHTML = "";
           $("picBox").style.display = "none";
           $("qCount").style.display = "none";
@@ -1300,7 +1308,7 @@
           var sfb = $("feedbackBox"); sfb.className = "feedback"; sfb.innerHTML = ""; sfb.style.background = ""; sfb.style.color = "";
           var sfw = $("finishWarn"); sfw.className = "feedback"; sfw.innerHTML = ""; sfw.style.background = ""; sfw.style.color = "";
           renderSheet();
-          $("nextBtnLabel").textContent = "↺ Back to Listening 1 · Question 1"; $("nextBtnArrow").style.display = "none";
+          $("nextBtnLabel").textContent = state.qIdx === sec.items.length - 1 ? "↺ Back to Question 1" : "Next Question"; $("nextBtnArrow").style.display = state.qIdx === sec.items.length - 1 ? "none" : "";
           $("nextRow").className = "next-row show";
           $("lifelinesBox").style.display = readOnly ? "none" : "";
           renderQNav();
@@ -1378,17 +1386,20 @@
         renderQNav();
         renderLifelines();
       }
-      /* Build the Listening 2 sheet: every question of the part, in exam
-         order, with its exam bubbles (True/False) or its answer line
-         (short answers). Saved answers are shown shaded / filled, and can
-         be changed freely — the sheet is only marked at Finish the Room. */
+      /* Build the Listening sheet: EVERY question of the room, in exam
+         order — Listening 1 (Items 1–7) then Listening 2 (Items 8–15) —
+         each with its exam bubbles or its answer line (short answers).
+         Saved answers are shown shaded / filled, and can be changed
+         freely — the sheet is only marked at Exit the Room. */
       function renderSheet() {
         var sec = SECTIONS[state.secIdx];
         var readOnly = false; /* the sheet stays editable even after the room was finished once */
         var letters = ["A", "B", "C", "D", "E", "F"];
         var html = "";
-        for (var idx = L2_START; idx < sec.items.length; idx++) {
+        for (var idx = SHEET_START; idx < sec.items.length; idx++) {
           var it = sec.items[idx];
+          if (idx === L1_START) html += '<div class="sheet-task-head">🎧 <b>Listening 1 — Items 1–7:</b> You are going to hear a conversation between Huda and Ali. For each sentence, shade the correct option. Tap a question here, then press <b>Listen</b> above to hear the conversation.</div>';
+          if (idx === L2_START) html += '<div class="sheet-task-head">🎧 <b>Listening 2 — Items 8–15:</b> You are going to hear a talk about the history of solar energy. Tap a question here, then press <b>Listen</b> above to hear the talk.</div>';
           if (it.part && it.part.indexOf("Task One") !== -1) html += '<div class="sheet-task-head">📝 <b>Task One — Items 8–11:</b> Listen and write a short answer — not more than FOUR WORDS or a number.</div>';
           if (it.part && it.part.indexOf("Task Two") !== -1) html += '<div class="sheet-task-head">✔️ <b>Task Two — Items 12–15:</b> For each statement, shade <b>True</b> or <b>False</b>.</div>';
           var ans = savedAnswer(state.secIdx, idx);
@@ -1426,6 +1437,24 @@
           inputs[n].addEventListener("focus", function () { setSheetCurrent(parseInt(this.getAttribute("data-sheet-input"), 10)); });
         }
       }
+      /* Point the Listen button at the part the current question belongs
+         to: its label names the part, its counter shows that part's plays,
+         and the fallback player is loaded with that part's recording.
+         While a recording is playing the button keeps its "Listening…"
+         state — switching parts mid-play never cuts the sound; pressing
+         Listen again is what changes the recording. */
+      function updateListenBox() {
+        if (!isListenSheet()) return;
+        var item = currentItem();
+        if (!item || !item.audio) return;
+        var n = state.plays[state.secIdx + listenPartKey(state.qIdx)] || 0;
+        var btn = $("listenBtn");
+        if (btn && !btn.classList.contains("playing")) btn.textContent = (n > 0 ? "🔁 Listen Again · " : "▶ Listen · ") + listenPartName(state.qIdx);
+        $("playsCount").textContent = n > 0 ? "Listened " + n + "×" : "";
+        var la = $("listenAudio");
+        var want = trackUrl(item);
+        if (la && la.getAttribute("src") !== want) { la.src = want; la.load(); }
+      }
       /* Move the "current question" highlight inside the sheet (used by the
          number buttons, the Hint / 50:50 lifelines and scrolling) without
          re-rendering anything — the recording keeps playing throughout. */
@@ -1435,6 +1464,10 @@
         for (var i = 0; i < blocks.length; i++) blocks[i].classList.toggle("current", blocks[i].id === "sheetQ-" + idx);
         var navBtns = $("qNav").querySelectorAll(".qn");
         for (var b = 0; b < navBtns.length; b++) navBtns[b].classList.toggle("current", parseInt(navBtns[b].getAttribute("data-q"), 10) === idx);
+        var last = SECTIONS[state.secIdx].items.length - 1;
+        $("nextBtnLabel").textContent = idx === last ? "↺ Back to Question 1" : "Next Question";
+        $("nextBtnArrow").style.display = idx === last ? "none" : "";
+        updateListenBox();
         renderLifelines();
       }
       function selectSheetOption(idx, opt) {
@@ -1473,8 +1506,8 @@
         for (var b = 0; b < btns.length; b++) btns[b].addEventListener("click", function () { jumpToQuestion(parseInt(this.getAttribute("data-q"), 10)); });
       }
       function jumpToQuestion(i) {
-        if (isL2Sheet() && i >= L2_START) {
-          /* Staying inside the Listening 2 sheet: move the highlight and
+        if (isListenSheet()) {
+          /* Staying inside the Listening sheet: move the highlight and
              scroll to that question — the recording keeps playing. */
           setSheetCurrent(i);
           var el = $("sheetQ-" + i);
@@ -1633,7 +1666,7 @@
         if (ans && ans.type === "mcq" && elim.indexOf(ans.opt) !== -1) state.answers[state.secIdx][state.qIdx] = { type: "mcq", opt: null };
         beep(520, 0.12);
         /* On the sheet, re-draw only the sheet — never stop the recording. */
-        if (isL2Sheet()) { renderSheet(); renderLifelines(); } else { renderQuestion(); }
+        if (isListenSheet()) { renderSheet(); renderLifelines(); } else { renderQuestion(); }
       });
       $("llHint").addEventListener("click", function () {
         if (!state.lifelines.hint) return;
@@ -1649,7 +1682,17 @@
          question it wraps back to Question 1 for a final review pass. */
       $("nextBtn").addEventListener("click", function () {
         var sec = SECTIONS[state.secIdx];
-        if (isL2Sheet()) { state.qIdx = 0; renderQuestion(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+        if (isListenSheet()) {
+          /* On the sheet the arrows only move the highlight to the next
+             question (wrapping back to Question 1 at the end) and scroll
+             to it — the whole room stays on one screen and the recording
+             keeps playing. */
+          var nt = state.qIdx < sec.items.length - 1 ? state.qIdx + 1 : 0;
+          setSheetCurrent(nt);
+          var nel = $("sheetQ-" + nt);
+          if (nel) nel.scrollIntoView({ behavior: "smooth", block: "start" });
+          return;
+        }
         state.qIdx = state.qIdx < sec.items.length - 1 ? state.qIdx + 1 : 0;
         renderQuestion();
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1658,6 +1701,13 @@
          first question it wraps back to the last question. */
       $("prevBtn").addEventListener("click", function () {
         var sec = SECTIONS[state.secIdx];
+        if (isListenSheet()) {
+          var pt = state.qIdx > 0 ? state.qIdx - 1 : sec.items.length - 1;
+          setSheetCurrent(pt);
+          var pel = $("sheetQ-" + pt);
+          if (pel) pel.scrollIntoView({ behavior: "smooth", block: "start" });
+          return;
+        }
         state.qIdx = state.qIdx > 0 ? state.qIdx - 1 : sec.items.length - 1;
         renderQuestion();
         window.scrollTo({ top: 0, behavior: "smooth" });

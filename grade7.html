@@ -1458,11 +1458,12 @@
         var sec = SECTIONS[state.secIdx];
         var start = state.qIdx; /* already normalized to the first group item */
         var first = sec.items[start];
+        var already = (groupScreen === "L2"); /* a re-render while the dialogue is playing must not stop the sound */
         groupScreen = "L2";
         nextTarget = null;
         state.eliminated = state.eliminatedIn[state.secIdx][start];
         state.selected = -1;
-        stopSpeak();
+        if (!already) stopSpeak();
         renderQNav();
         $("roomTitle").textContent = sec.emoji + " " + sec.name;
         $("roomSkill").textContent = sec.skill + " · " + sec.marks + " marks · 🔑 × " + sec.keys + " for finishing this room";
@@ -1474,12 +1475,14 @@
         $("audioBox").style.display = "flex";
         $("audioBox").querySelector(".audio-note").textContent = "🎧 One listening for all five statements — press Listen, then shade True or False for each statement while it plays. You can change your answers any time.";
         loadClip(first.clip);
-        var key = state.secIdx + "-" + start;
-        var n = state.plays[key] || 0;
-        var btn = $("listenBtn");
-        btn.textContent = n > 0 ? "🔁 Listen Again" : "▶ Listen";
-        btn.classList.remove("playing");
-        $("playsCount").textContent = n > 0 ? "Listened " + n + "×" : "";
+        if (!already) {
+          var key = state.secIdx + "-" + start;
+          var n = state.plays[key] || 0;
+          var btn = $("listenBtn");
+          btn.textContent = n > 0 ? "🔁 Listen Again" : "▶ Listen";
+          btn.classList.remove("playing");
+          $("playsCount").textContent = n > 0 ? "Listened " + n + "×" : "";
+        }
         /* hide every single-question element */
         $("passageBox").style.display = "none"; $("passageBox").innerHTML = "";
         $("picBox").style.display = "none";
