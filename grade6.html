@@ -320,6 +320,30 @@
       .next-row.show{display:block}
       .next-row .btn{width:100%}
       .next-row .btn + .btn{margin-top:.55rem}
+      /* ---------- bottom-of-screen room navigation: big arrows, then Exit ---------- */
+      .room-nav{margin-top:1rem}
+      .nav-arrows{display:flex; gap:.7rem}
+      .nav-arrow{
+        flex:1; display:inline-flex; align-items:center; justify-content:center; gap:.55rem;
+        border-radius:14px; min-height:3.8rem; padding:.6rem 1rem; cursor:pointer;
+        font-family:"Baloo 2","Nunito",sans-serif; font-weight:800; font-size:1.2rem;
+        transition:transform .12s ease, opacity .2s ease, filter .15s ease, background .15s ease;
+      }
+      .nav-arrow:active{transform:scale(.97)}
+      .nav-arrow svg{width:36px; height:36px; flex:none}
+      .nav-prev{background:var(--panel); border:2.5px solid var(--teal); color:var(--teal-deep)}
+      .nav-prev:hover:not(:disabled){background:var(--teal-soft)}
+      .nav-next{background:var(--teal); border:2.5px solid var(--teal); color:#fff}
+      .nav-next:hover{filter:brightness(1.07)}
+      .nav-arrow:disabled{opacity:.35; cursor:not-allowed}
+      .nav-next.is-finish{background:linear-gradient(180deg, var(--gold), var(--gold-deep)); border-color:var(--gold-deep)}
+      .nav-next.is-finish svg{display:none}
+      .exit-room{
+        display:flex; align-items:center; justify-content:center; gap:.6rem;
+        width:100%; margin-top:.7rem; min-height:3.6rem; font-size:1.18rem;
+        box-shadow:0 6px 18px rgba(15,95,84,.35);
+      }
+      .exit-room .door-ic{font-size:1.8rem; line-height:1}
       /* ---------- Free-navigation question strip ---------- */
       .qnav{display:flex; flex-wrap:wrap; gap:.4rem; align-items:center; margin-bottom:1rem}
       .qnav-label{font-weight:800; color:var(--ink-soft); margin-right:.1rem}
@@ -481,7 +505,7 @@
           <div class="step"><span class="ic">📝</span><b>The Real Final Exam</b><span>Four rooms = the four sections of your real Grade 6 final exam: <b>Listening · Vocabulary / Grammar · Reading · Writing</b> — 40 marks in total.</span></div>
           <div class="step"><span class="ic">🔑</span><b>Finish a Section, Win its Keys</b><span>Every section gives you 🔑🔑 <b>2 keys.</b> Finish a section — any answers — and its keys fly into the Treasure Door. You need all <b>8 keys!</b></span></div>
           <div class="step"><span class="ic">🛟</span><b>2 Lifelines to Help You</b><span>50:50 and a Hint. You can use each one <b>once</b> in the whole exam — choose wisely!</span></div>
-          <div class="step"><span class="ic">🧭</span><b>Free to Explore</b><span>Enter <b>any room</b> in any order, and answer its questions in <b>any order</b> — tap the question numbers to jump around and change your answers freely. Nothing is marked until you press <b>Finish the Room</b> — and finished rooms <b>stay open</b>: come back, change answers and finish again to update your mark, any time before you open the Treasure Door!</span></div>
+          <div class="step"><span class="ic">🧭</span><b>Free to Explore</b><span>Enter <b>any room</b> in any order, and answer its questions in <b>any order</b> — tap the question numbers to jump around and change your answers freely. Nothing is marked until you press <b>🚪 Exit the Room</b> — leaving a room finishes it! And finished rooms <b>stay open</b>: come back, change answers and exit again to update your mark, any time before you open the Treasure Door!</span></div>
         </div>
 
         <div class="start-card">
@@ -512,7 +536,6 @@
       <!-- ============ ROOM / QUESTIONS ============ -->
       <section class="view" id="view-room">
         <div class="room-top">
-          <button class="btn btn-ghost back" id="backToMapBtn">← House Map</button>
           <div class="room-banner">
             <h2 id="roomTitle">Room</h2>
             <p id="roomSkill">Skill</p>
@@ -549,17 +572,19 @@
             <button class="ll" id="llHint"><span class="ic">💡</span> Hint <small>· a helpful clue</small></button>
             <button class="ll" id="llChance"><span class="ic">🔁</span> Second Chance <small>· try again if you miss</small></button>
           </div>
-          <div class="next-row" id="nextRow">
-            <button class="btn btn-teal" id="nextBtn">Next Question →</button>
-            <button class="btn btn-gold" id="finishRoomBtn">✔ Finish the Room — mark everything now</button>
+        </div>
+        <div class="room-nav">
+          <div class="nav-arrows">
+            <button class="nav-arrow nav-prev" id="prevBtn" type="button" aria-label="Previous question"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12H4"/><path d="M10 5l-7 7 7 7"/></svg><span>Previous</span></button>
+            <button class="nav-arrow nav-next" id="nextBtn" type="button" aria-label="Next question"><span id="nextBtnLabel">Next</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17"/><path d="M14 5l7 7-7 7"/></svg></button>
           </div>
+          <button class="btn btn-teal exit-room" id="backToMapBtn" type="button"><span class="door-ic" aria-hidden="true">🚪</span> Exit the Room</button>
         </div>
       </section>
 
       <!-- ============ WRITING ROOM ============ -->
       <section class="view" id="view-writing">
         <div class="room-top">
-          <button class="btn btn-ghost back" id="backToMapBtnW">← House Map</button>
           <div class="room-banner">
             <h2>✍️ Writing Room</h2>
             <p>Writing · 10 marks · 🔑🔑 2 keys</p>
@@ -583,6 +608,7 @@
           </div>
           <button class="skip-link" id="wSkipBtn">I can't write more — finish this task with no marks</button>
         </div>
+        <button class="btn btn-teal exit-room" id="backToMapBtnW" type="button"><span class="door-ic" aria-hidden="true">🚪</span> Exit the Room</button>
       </section>
 
       <!-- ============ TREASURE ROOM / RESULT ============ -->
@@ -1277,10 +1303,11 @@
         $("hintBox").className = "hint-box"; $("hintBox").innerHTML = "";
         var fb = $("feedbackBox"); fb.className = "feedback"; fb.innerHTML = ""; fb.style.background = ""; fb.style.color = "";
         /* Navigation is always visible and never marks anything: Next just
-           moves (on the last question it offers to finish the room), and the
-           Finish the Room button is there from the very first question. */
-        $("nextBtn").textContent = (state.qIdx === sec.items.length - 1) ? "Finish the Room ✔" : "Next Question →";
-        $("nextRow").className = "next-row show";
+           moves and always stays "Next". There is no separate Finish the
+           Room button — leaving via the big green Exit the Room button at
+           the bottom IS finishing the room. */
+        setNextState();
+        $("prevBtn").disabled = state.qIdx <= 0;
         renderQNav();
         renderLifelines();
       }
@@ -1482,6 +1509,7 @@
             '<div class="feedback-actions">' +
             '<button class="btn btn-gold" id="finishAnywayBtn" style="width:auto; padding:.55rem 1.1rem">✔ Yes — finish the room</button>' +
             '<button class="btn btn-ghost" id="keepGoingBtn" style="padding:.55rem 1.1rem">Keep answering</button></div>';
+          fb.scrollIntoView({ behavior: "smooth", block: "center" });
           $("finishAnywayBtn").addEventListener("click", function () { fb.className = "feedback"; fb.innerHTML = ""; fb.style.background = ""; fb.style.color = ""; finishRoom(); });
           $("keepGoingBtn").addEventListener("click", function () { fb.className = "feedback"; fb.innerHTML = ""; fb.style.background = ""; fb.style.color = ""; });
           return;
@@ -1661,8 +1689,7 @@
             '<button class="btn btn-ghost" id="giveUpBtn" style="padding:.55rem 1.1rem">No thanks — move on</button></div>';
           /* The Next Question button stays visible even after a wrong answer,
              so the student can always move on without using the Second Chance. */
-          $("nextBtn").textContent = (state.qIdx === sec.items.length - 1) ? "Finish the Room ✔" : "Next Question →";
-          $("nextRow").className = "next-row show";
+          setNextState(state.qIdx === sec.items.length - 1);
           renderLifelines();
           $("useChanceBtn").addEventListener("click", function () {
             state.lifelines.chance = false;
@@ -1725,8 +1752,7 @@
         }
         $("qProgressBar").style.width = (state.answeredInSection[state.secIdx] / sec.items.length * 100) + "%";
         var last = state.qIdx === sec.items.length - 1;
-        $("nextBtn").textContent = last ? "Finish the Room ✔" : "Next Question →";
-        $("nextRow").className = "next-row show";
+        setNextState(last);
         renderLifelines();
       }
       function itemLabel(sec, item) {
@@ -1780,8 +1806,7 @@
         }
         $("qProgressBar").style.width = (state.answeredInSection[state.secIdx] / sec.items.length * 100) + "%";
         var last = state.qIdx === sec.items.length - 1;
-        $("nextBtn").textContent = last ? "Finish the Room ✔" : "Next Question →";
-        $("nextRow").className = "next-row show";
+        setNextState(last);
         renderLifelines();
       }
       $("shortCheckBtn").addEventListener("click", checkShort);
@@ -1821,9 +1846,20 @@
         setTimeout(function () { if (!state.locked) { fb.className = "feedback"; fb.innerHTML = ""; fb.style.background = ""; fb.style.color = ""; } }, 2600);
       });
 
-      /* Free navigation: Next NEVER marks — it just moves. From the
-         Listening 1 grid it steps over the other dialogues to Listening 2.
-         On the last question, Next offers to finish the room instead. */
+      /* Bottom-of-screen arrow navigation: big Previous / Next arrows.
+         Next NEVER marks and NEVER turns into a finish button — it just
+         moves on, and on the last question it simply stays "Next".
+         Leaving the room is the big green Exit the Room button below the
+         arrows, and exiting IS finishing: it runs the whole finish flow. */
+      function setNextState() {
+        $("nextBtnLabel").textContent = "Next";
+        $("nextBtn").classList.remove("is-finish");
+        $("nextBtn").setAttribute("aria-label", "Next question");
+      }
+      $("prevBtn").addEventListener("click", function () {
+        if (state.qIdx <= 0) return;
+        goToQuestion(state.qIdx - 1);
+      });
       $("nextBtn").addEventListener("click", function () {
         saveShortAnswer();
         var sec = SECTIONS[state.secIdx];
@@ -1839,12 +1875,16 @@
         if (state.qIdx < sec.items.length - 1) {
           state.qIdx += 1;
           renderQuestion();
-        } else {
-          requestFinishRoom();
         }
+        /* Last question: Next stays Next and goes nowhere — the student
+           leaves (and finishes) the room with Exit the Room below. */
       });
-      $("finishRoomBtn").addEventListener("click", function () { requestFinishRoom(); });
-      $("backToMapBtn").addEventListener("click", function () { stopSpeak(); renderMap(); showView("view-map"); });
+      /* Exit the Room IS finishing the room: the same finish flow as
+         before — warn about unanswered questions (they score 0) with the
+         choice to keep answering or finish anyway, then mark the room,
+         award its keys and return to the house map. Rooms stay open:
+         re-entering and exiting again re-marks the room. */
+      $("backToMapBtn").addEventListener("click", function () { requestFinishRoom(); });
 
       /* ================= WRITING ================= */
       function enterWriting() {

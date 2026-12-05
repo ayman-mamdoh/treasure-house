@@ -275,6 +275,12 @@
       .next-row{margin-top:1.1rem; display:none}
       .next-row.show{display:block}
       .next-row .btn{width:100%}
+#nextRow.show{display:flex; justify-content:space-between; align-items:stretch; gap:.7rem}
+#nextRow .btn{width:auto; flex:1 1 0}
+.nav-arrow-btn{display:inline-flex; align-items:center; justify-content:center; gap:.55rem}
+.nav-arrow{font-size:1.9rem; line-height:1}
+.exit-room{display:flex; align-items:center; justify-content:center; gap:.5rem; width:100%; margin-top:1rem; font-size:1.15rem; min-height:3.6rem; box-shadow:0 6px 18px rgba(23,126,112,.35)}
+.exit-room:hover{filter:brightness(1.06)}
       /* question-number jump grid (answer sheet) */
       .q-nav{display:flex; flex-wrap:wrap; gap:.45rem; margin-top:.9rem}
       .q-nav .qn{
@@ -510,7 +516,6 @@
       <!-- ============ ROOM / QUESTIONS ============ -->
       <section class="view" id="view-room">
         <div class="room-top">
-          <button class="btn btn-ghost back" id="backToMapBtn">← House Map</button>
           <div class="room-banner">
             <h2 id="roomTitle">Room</h2>
             <p id="roomSkill">Skill</p>
@@ -545,20 +550,18 @@
             <button class="ll" id="llFifty"><span class="ic">✂️</span> 50:50 <small>· remove 2 wrong answers</small></button>
             <button class="ll" id="llHint"><span class="ic">💡</span> Hint <small>· a helpful clue</small></button>
           </div>
-          <div class="next-row" id="nextRow">
-            <button class="btn btn-teal" id="nextBtn">Next Question →</button>
-          </div>
           <div class="feedback" id="finishWarn"></div>
-          <div class="next-row show" id="finishRow">
-            <button class="btn btn-gold" id="finishRoomBtn" style="margin-top:0">Finish the Room ✔ — mark all my answers</button>
-          </div>
         </div>
+        <div class="next-row" id="nextRow">
+          <button class="btn btn-ghost nav-arrow-btn" id="prevBtn" aria-label="Previous question"><span class="nav-arrow" aria-hidden="true">⬅️</span><span>Previous</span></button>
+          <button class="btn btn-teal nav-arrow-btn" id="nextBtn"><span id="nextBtnLabel">Next Question</span><span class="nav-arrow" id="nextBtnArrow" aria-hidden="true">➡️</span></button>
+        </div>
+        <button class="btn btn-teal exit-room" id="backToMapBtn">🚪 Exit the Room</button>
       </section>
 
       <!-- ============ WRITING ROOM ============ -->
       <section class="view" id="view-writing">
         <div class="room-top">
-          <button class="btn btn-ghost back" id="backToMapBtnW">← House Map</button>
           <div class="room-banner">
             <h2>✍️ Writing Room</h2>
             <p>Writing · 15 marks · 🔑🔑 2 keys</p>
@@ -578,11 +581,8 @@
           </div>
           <p class="teacher-note" id="teacherNote">⭐ In this game you win the marks for this task when you write enough words. Your teacher will read your writing and check the quality — spelling, sentences and ideas — just like the real exam.</p>
           <div class="feedback" id="wWarn"></div>
-          <div class="next-row show">
-            <button class="btn btn-teal" id="wFinishBtn">Go to Writing 2 →</button>
-          </div>
-          <button class="skip-link" id="wSkipBtn">Finish the Writing Room now — tasks under the word count get no marks</button>
         </div>
+        <button class="btn btn-teal exit-room" id="backToMapBtnW">🚪 Exit the Room</button>
       </section>
 
       <!-- ============ TREASURE ROOM / RESULT ============ -->
@@ -1278,7 +1278,7 @@
         if (isL2Sheet()) {
           sheetShown = true;
           $("partBanner").style.display = "block";
-          $("partBanner").innerHTML = "🎧 <b>Listening 2 — the whole talk on one screen:</b> Press <b>Listen</b> once to hear the talk about the history of solar energy from start to finish, in one go. <b>All the questions are on this screen</b> — answer them while you listen and after it ends, exactly like the paper exam. <b>Task One (Items 8–11):</b> write a short answer — not more than FOUR WORDS or a number. <b>Task Two (Items 12–15):</b> shade <b>True</b> or <b>False</b>. Nothing is marked until you press <b>Finish the Room</b>.";
+          $("partBanner").innerHTML = "🎧 <b>Listening 2 — the whole talk on one screen:</b> Press <b>Listen</b> once to hear the talk about the history of solar energy from start to finish, in one go. <b>All the questions are on this screen</b> — answer them while you listen and after it ends, exactly like the paper exam. <b>Task One (Items 8–11):</b> write a short answer — not more than FOUR WORDS or a number. <b>Task Two (Items 12–15):</b> shade <b>True</b> or <b>False</b>. Nothing is marked until you press <b>Exit the Room</b>.";
           $("audioBox").style.display = "flex";
           var sn = state.plays[state.secIdx + "-L2"] || 0;
           var sbtn = $("listenBtn");
@@ -1300,9 +1300,8 @@
           var sfb = $("feedbackBox"); sfb.className = "feedback"; sfb.innerHTML = ""; sfb.style.background = ""; sfb.style.color = "";
           var sfw = $("finishWarn"); sfw.className = "feedback"; sfw.innerHTML = ""; sfw.style.background = ""; sfw.style.color = "";
           renderSheet();
-          $("nextBtn").textContent = "↺ Back to Listening 1 · Question 1";
+          $("nextBtnLabel").textContent = "↺ Back to Listening 1 · Question 1"; $("nextBtnArrow").style.display = "none";
           $("nextRow").className = "next-row show";
-          $("finishRow").style.display = readOnly ? "none" : "";
           $("lifelinesBox").style.display = readOnly ? "none" : "";
           renderQNav();
           renderLifelines();
@@ -1357,7 +1356,7 @@
         } else {
           ob.style.display = "";
           $("shortBox").className = "short-box";
-          var letters = ["A", "B", "C", "D", "E", "F"], html = '<div class="sheet-note">✏️ <b>Answer sheet:</b> tap a bubble to shade it in — one bubble per question. Nothing is marked while you solve: use the number buttons to jump between questions and change any answer freely. The whole room is marked once, when you press <b>Finish the Room</b> — just like handing in the paper exam.</div>';
+          var letters = ["A", "B", "C", "D", "E", "F"], html = '<div class="sheet-note">✏️ <b>Answer sheet:</b> tap a bubble to shade it in — one bubble per question. Nothing is marked while you solve: use the number buttons to jump between questions and change any answer freely. The whole room is marked once, when you press <b>Exit the Room</b> — just like handing in the paper exam.</div>';
           item.options.forEach(function (opt, i) {
             var isElim = elim.indexOf(i) !== -1;
             var isSel = ans && ans.type === "mcq" && ans.opt === i;
@@ -1373,9 +1372,8 @@
         var fw = $("finishWarn"); fw.className = "feedback"; fw.innerHTML = ""; fw.style.background = ""; fw.style.color = "";
         /* Next is pure navigation — it never marks anything. On the last
            question it wraps back to Question 1 for a final review. */
-        $("nextBtn").textContent = state.qIdx === sec.items.length - 1 ? "↺ Back to Question 1" : "Next Question →";
+        $("nextBtnLabel").textContent = state.qIdx === sec.items.length - 1 ? "↺ Back to Question 1" : "Next Question"; $("nextBtnArrow").style.display = state.qIdx === sec.items.length - 1 ? "none" : "";
         $("nextRow").className = "next-row show";
-        $("finishRow").style.display = readOnly ? "none" : "";
         $("lifelinesBox").style.display = readOnly ? "none" : "";
         renderQNav();
         renderLifelines();
@@ -1532,9 +1530,9 @@
         if (!p) p = sec.skill;
         return sec.skill + (p && p !== sec.skill ? " · " + p.replace(/^.*· /, "") : "");
       }
-      /* Finish the Room: the first tap warns about empty questions (they
-         score 0, like the real exam); the second tap hands the room in
-         and marks every question at once. */
+      /* Exit the Room (= finish the room): the first tap warns about empty
+         questions (they score 0, like the real exam); the second tap hands
+         the room in and marks every question at once. */
       function requestFinishRoom() {
         var sec = SECTIONS[state.secIdx];
         var missing = [];
@@ -1543,7 +1541,7 @@
           state.finishArmed = true;
           var fw = $("finishWarn");
           fw.className = "feedback show"; fw.style.background = "var(--gold-soft)"; fw.style.color = "var(--gold-deep)";
-          fw.innerHTML = "⚠️ <b>" + missing.length + " question" + (missing.length === 1 ? " is" : "s are") + " still empty</b> (Question " + missing.join(", ") + "). Empty questions score 0 — just like the real exam. Tap <b>Finish the Room</b> again to hand in the room, or keep answering.";
+          fw.innerHTML = "⚠️ <b>" + missing.length + " question" + (missing.length === 1 ? " is" : "s are") + " still empty</b> (Question " + missing.join(", ") + "). Empty questions score 0 — just like the real exam. Tap <b>Exit the Room</b> again to hand in the room, or keep answering.";
           fw.scrollIntoView({ behavior: "smooth", block: "center" });
           return;
         }
@@ -1656,9 +1654,18 @@
         renderQuestion();
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
-      $("finishRoomBtn").addEventListener("click", requestFinishRoom);
-
-      $("backToMapBtn").addEventListener("click", function () { stopSpeak(); renderMap(); showView("view-map"); });
+      /* Previous is pure navigation too — it never marks anything. On the
+         first question it wraps back to the last question. */
+      $("prevBtn").addEventListener("click", function () {
+        var sec = SECTIONS[state.secIdx];
+        state.qIdx = state.qIdx > 0 ? state.qIdx - 1 : sec.items.length - 1;
+        renderQuestion();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      /* Exit IS the finish: tapping Exit the Room runs the same flow the
+         old Finish the Room button ran — warn about empty questions,
+         then mark the room, award its keys and return to the house map. */
+      $("backToMapBtn").addEventListener("click", requestFinishRoom);
 
       /* ================= WRITING =================
          Both tasks are open at once: switch between them with the tabs
@@ -1708,8 +1715,6 @@
         area.value = state.writingText[state.wTask] || "";
         area.disabled = readOnly;
         $("wStarters").style.display = readOnly ? "none" : "";
-        $("wFinishBtn").style.display = readOnly ? "none" : "";
-        $("wSkipBtn").style.display = readOnly ? "none" : "";
         var ww = $("wWarn"); ww.className = "feedback"; ww.innerHTML = ""; ww.style.background = ""; ww.style.color = "";
         updateWordMeter();
       }
@@ -1733,8 +1738,6 @@
         var doneCount = 0;
         sec.tasks.forEach(function (t, j) { if (countWords(state.writingText[j] || "") >= t.minWords) doneCount++; });
         $("wProgressBar").style.width = (doneCount / sec.tasks.length * 100) + "%";
-        $("wFinishBtn").disabled = false;
-        $("wFinishBtn").textContent = state.wTask === 0 ? "Go to Writing 2 →" : "Finish the Writing Room ✔ — mark my writing";
         $("teacherNote").innerHTML = "⭐ In this game you win the " + task.marks + " marks for this task when you write <b>" + minW + " words or more</b>" +
           (task.note ? " and " + task.note : "") +
           ". Your teacher will read your writing and check the quality — spelling, sentences, organization and ideas — just like the real exam.";
@@ -1749,7 +1752,7 @@
           state.wFinishArmed = true;
           var ww = $("wWarn");
           ww.className = "feedback show"; ww.style.background = "var(--gold-soft)"; ww.style.color = "var(--gold-deep)";
-          ww.innerHTML = "⚠️ " + short.map(function (j) { return "<b>Writing " + (j + 1) + "</b> is under its word count (" + countWords(state.writingText[j] || "") + " / " + sec.tasks[j].minWords + " words) and will score 0"; }).join(" · ") + ". Tap <b>Finish the Writing Room</b> again to hand in the room, or keep writing.";
+          ww.innerHTML = "⚠️ " + short.map(function (j) { return "<b>Writing " + (j + 1) + "</b> is under its word count (" + countWords(state.writingText[j] || "") + " / " + sec.tasks[j].minWords + " words) and will score 0"; }).join(" · ") + ". Tap <b>Exit the Room</b> again to hand in the room, or keep writing.";
           ww.scrollIntoView({ behavior: "smooth", block: "center" });
           return;
         }
@@ -1780,17 +1783,11 @@
         state.answeredInSection[secIdx] = sec.tasks.length;
         completeSection(secIdx, firstFinish);
       }
-      $("wFinishBtn").addEventListener("click", function () {
-        if (state.wTask === 0) {
-          state.writingText[0] = $("writeArea").value;
-          state.wTask = 1;
-          state.wFinishArmed = false;
-          renderWriteTask();
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        } else { requestFinishWriting(); }
-      });
-      $("wSkipBtn").addEventListener("click", function () { finishWritingRoom(); });
-      $("backToMapBtnW").addEventListener("click", function () { state.writingText[state.wTask] = $("writeArea").value; renderMap(); showView("view-map"); });
+      /* Exit IS the finish in the Writing Room too: tapping Exit the Room
+         runs the same warn-about-short-tasks → mark → keys flow the old
+         Finish the Writing Room button ran. The tabs at the top of the
+         card switch between Writing 1 and Writing 2. */
+      $("backToMapBtnW").addEventListener("click", requestFinishWriting);
 
       /* ================= SECTION COMPLETION + KEY FLIGHT ================= */
       var pendingKeySlots = [];

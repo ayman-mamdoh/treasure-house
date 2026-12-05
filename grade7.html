@@ -322,6 +322,20 @@
       .nav-row{display:flex; gap:.6rem; flex-wrap:wrap; margin-top:1.1rem}
       .nav-row .btn{flex:1 1 140px}
       .nav-row .btn:disabled{opacity:.4; cursor:not-allowed}
+      /* ---------- big arrow navigation buttons, directly under the question ---------- */
+      .nav-row .arrow-btn{
+        display:inline-flex; align-items:center; justify-content:center; gap:.55rem;
+        min-height:3.9rem; font-size:1.18rem; border-radius:16px;
+      }
+      .nav-row .arrow-btn svg{width:38px; height:38px; flex:none}
+      .back{display:inline-flex; align-items:center; gap:.45rem; justify-content:center}
+      .back svg{width:23px; height:23px; flex:none}
+      /* Exit the Room: last element at the very bottom of the room screen —
+         the big green primary button (same green as Next); pressing it
+         finishes the room. */
+      .exit-bottom{width:100%; margin-top:1.1rem; min-height:3.9rem; font-size:1.2rem; box-shadow:0 6px 18px rgba(23,126,112,.35)}
+      .exit-bottom svg{width:30px; height:30px}
+      .exit-bottom:hover{filter:brightness(1.06)}
       .finish-warn{display:none; margin-top:1rem; border-radius:14px; padding:.9rem 1rem; font-weight:700; line-height:1.5; background:var(--gold-soft); color:var(--ink); border:2px dashed var(--gold-deep)}
       .finish-warn.show{display:block; animation:fadein .3s ease}
       .starter.active{background:var(--teal); color:#fff}
@@ -477,7 +491,6 @@
       <!-- ============ ROOM / QUESTIONS ============ -->
       <section class="view" id="view-room">
         <div class="room-top">
-          <button class="btn btn-ghost back" id="backToMapBtn">← House Map</button>
           <div class="room-banner">
             <h2 id="roomTitle">Room</h2>
             <p id="roomSkill">Skill</p>
@@ -514,25 +527,24 @@
             <button class="ll" id="llHint"><span class="ic">💡</span> Hint <small>· a helpful clue</small></button>
             <button class="ll" id="llChance" disabled><span class="ic">🔁</span> Second Chance <small>· off — the real exam has no second chance</small></button>
           </div>
-          <div class="nav-row" id="navRow">
-            <button class="btn btn-ghost" id="prevBtn">← Previous</button>
-            <button class="btn btn-gold" id="finishRoomBtn">✔ Finish the Room</button>
-            <button class="btn btn-teal" id="nextBtn">Next →</button>
-          </div>
           <div class="finish-warn" id="finishWarn">
             <p id="finishWarnText"></p>
             <div class="feedback-actions">
-              <button class="btn btn-gold" id="finishAnywayBtn" style="width:auto">Finish anyway ✔</button>
+              <button class="btn btn-gold" id="finishAnywayBtn" style="width:auto">Exit anyway ✔</button>
               <button class="btn btn-ghost" id="keepAnsweringBtn">Keep answering</button>
             </div>
           </div>
+          <div class="nav-row arrow-row" id="navRow">
+            <button class="btn btn-ghost arrow-btn" id="prevBtn" aria-label="Previous question"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12h-16"/><path d="M11 4.5 3.5 12 11 19.5"/></svg><span>Previous</span></button>
+            <button class="btn btn-teal arrow-btn" id="nextBtn" aria-label="Next question"><span>Next</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12h16"/><path d="M13 4.5 20.5 12 13 19.5"/></svg></button>
+          </div>
         </div>
+        <button class="btn btn-teal back exit-bottom" id="backToMapBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="1.5" fill="#8a5a33" stroke="#6e4525" stroke-width="1.6"/><rect x="8" y="5.5" width="8" height="6" rx="1" fill="none" stroke="#6e4525" stroke-width="1.4"/><rect x="8" y="13.5" width="8" height="5" rx="1" fill="none" stroke="#6e4525" stroke-width="1.4"/><circle cx="16.6" cy="12.4" r="1.4" fill="#e9a13b"/></svg> Exit the Room</button>
       </section>
 
       <!-- ============ WRITING ROOM ============ -->
       <section class="view" id="view-writing">
         <div class="room-top">
-          <button class="btn btn-ghost back" id="backToMapBtnW">← House Map</button>
           <div class="room-banner">
             <h2>✍️ Writing Room</h2>
             <p>Writing · 10 marks · 🔑🔑 2 keys</p>
@@ -551,17 +563,15 @@
             <span class="count" id="wordState">Keep writing… ✍️</span>
           </div>
           <p class="teacher-note" id="teacherNote">⭐ In this game you win the 5 marks for this task when you write enough words. Your teacher will read your writing and check the quality — spelling, sentences and ideas — just like the real exam.</p>
-          <div class="next-row show">
-            <button class="btn btn-teal" id="wFinishBtn">✔ Finish the Writing Room</button>
-          </div>
           <div class="finish-warn" id="wWarn">
             <p id="wWarnText"></p>
             <div class="feedback-actions">
-              <button class="btn btn-gold" id="wFinishAnywayBtn" style="width:auto">Finish anyway ✔</button>
+              <button class="btn btn-gold" id="wFinishAnywayBtn" style="width:auto">Exit anyway ✔</button>
               <button class="btn btn-ghost" id="wKeepWritingBtn">Keep writing</button>
             </div>
           </div>
         </div>
+        <button class="btn btn-teal back exit-bottom" id="backToMapBtnW"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="1.5" fill="#8a5a33" stroke="#6e4525" stroke-width="1.6"/><rect x="8" y="5.5" width="8" height="6" rx="1" fill="none" stroke="#6e4525" stroke-width="1.4"/><rect x="8" y="13.5" width="8" height="5" rx="1" fill="none" stroke="#6e4525" stroke-width="1.4"/><circle cx="16.6" cy="12.4" r="1.4" fill="#e9a13b"/></svg> Exit the Room</button>
       </section>
 
       <!-- ============ TREASURE ROOM / RESULT ============ -->
@@ -1173,7 +1183,7 @@
          the number grid jumps to any question, shaded bubbles and typed
          answers are saved and can be changed freely, and NOTHING is
          marked while solving. Marking happens once, when the student
-         presses "Finish the Room" (blanks score 0, after a warning). */
+         presses "Exit the Room" (blanks score 0, after a warning). */
       function answeredCount(secIdx) {
         var sec = SECTIONS[secIdx];
         if (sec.writing) {
@@ -1219,7 +1229,7 @@
         var total = sec.items.length, done = answeredCount(state.secIdx);
         if (!force && done < total) {
           var left = total - done;
-          $("finishWarnText").innerHTML = "⚠️ You still have <b>" + left + " unanswered question" + (left === 1 ? "" : "s") + "</b> in this room. Unanswered questions score <b>0 marks</b> — like the real exam. Finish the room now?";
+          $("finishWarnText").innerHTML = "⚠️ You still have <b>" + left + " unanswered question" + (left === 1 ? "" : "s") + "</b> in this room. Unanswered questions score <b>0 marks</b> — like the real exam. Exit the room now?";
           $("finishWarn").className = "finish-warn show";
           try { $("finishWarn").scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
           return;
@@ -1368,7 +1378,7 @@
          the letters that shade in when tapped. Tapping a bubble only
          shades it and SAVES the choice: the student answers during or
          after the listening without stopping the sound, can change any
-         answer freely, and nothing is marked until "Finish the Room". */
+         answer freely, and nothing is marked until "Exit the Room". */
       function renderListening1() {
         var sec = SECTIONS[state.secIdx];
         var start = state.qIdx; /* already normalized to the first group item */
@@ -1443,7 +1453,7 @@
          the real final-exam paper. Tapping a bubble only shades it and
          SAVES the choice: the student answers during or after the
          listening without stopping the sound, can change any answer
-         freely, and nothing is marked until "Finish the Room". */
+         freely, and nothing is marked until "Exit the Room". */
       function renderListening2() {
         var sec = SECTIONS[state.secIdx];
         var start = state.qIdx; /* already normalized to the first group item */
@@ -1636,14 +1646,17 @@
       });
 
       /* Free navigation inside the room: Previous / Next step one
-         question, the number grid jumps anywhere, and Finish the Room
+         question, the number grid jumps anywhere, and Exit the Room
          marks everything at once. */
       $("nextBtn").addEventListener("click", function () { goToQuestion(nextTarget !== null ? nextTarget : state.qIdx + 1); });
       $("prevBtn").addEventListener("click", function () { goToQuestion(state.qIdx - 1); });
-      $("finishRoomBtn").addEventListener("click", function () { finishRoom(false); });
       $("finishAnywayBtn").addEventListener("click", function () { finishRoom(true); });
       $("keepAnsweringBtn").addEventListener("click", function () { $("finishWarn").className = "finish-warn"; });
-      $("backToMapBtn").addEventListener("click", function () { stopSpeak(); renderMap(); showView("view-map"); });
+      /* Exit the Room IS finishing the room: it runs the same finish
+         flow as before — warn about unanswered questions (blanks score
+         0, with the choice to go back), then mark the room, award its
+         keys and return to the house map. */
+      $("backToMapBtn").addEventListener("click", function () { finishRoom(false); });
 
       /* ================= WRITING ================= */
       function enterWriting() {
@@ -1719,7 +1732,7 @@
         var shortTasks = [];
         sec.tasks.forEach(function (task, t) { if (countWords(state.writingText[t] || "") < task.minWords) shortTasks.push(t + 1); });
         if (shortTasks.length && !force) {
-          $("wWarnText").innerHTML = "⚠️ Task " + shortTasks.join(" and Task ") + " still " + (shortTasks.length === 1 ? "has" : "have") + " too few words — " + (shortTasks.length === 1 ? "it" : "they") + " will score <b>0 marks</b>. Finish the Writing Room now?";
+          $("wWarnText").innerHTML = "⚠️ Task " + shortTasks.join(" and Task ") + " still " + (shortTasks.length === 1 ? "has" : "have") + " too few words — " + (shortTasks.length === 1 ? "it" : "they") + " will score <b>0 marks</b>. Exit the Writing Room now?";
           $("wWarn").className = "finish-warn show";
           try { $("wWarn").scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
           return;
@@ -1747,10 +1760,13 @@
         recomputeTotal();
         completeSection(state.secIdx);
       }
-      $("wFinishBtn").addEventListener("click", function () { finishWritingRoom(false); });
       $("wFinishAnywayBtn").addEventListener("click", function () { finishWritingRoom(true); });
       $("wKeepWritingBtn").addEventListener("click", function () { $("wWarn").className = "finish-warn"; });
-      $("backToMapBtnW").addEventListener("click", function () { state.writingText[state.wTask] = $("writeArea").value; renderMap(); showView("view-map"); });
+      /* Exit the Room IS finishing the Writing Room: same finish flow —
+         warn about short tasks (they score 0, with the choice to go
+         back), then mark both tasks, award the keys and return to the
+         house map. finishWritingRoom saves the current text itself. */
+      $("backToMapBtnW").addEventListener("click", function () { finishWritingRoom(false); });
 
       /* ================= SECTION COMPLETION + KEY FLIGHT ================= */
       var pendingKeySlots = [];

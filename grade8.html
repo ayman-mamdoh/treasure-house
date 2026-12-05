@@ -189,9 +189,13 @@
       /* ---------- Room screen ---------- */
       .room-topbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
       .back-btn {
-        border: 2px solid var(--line); background: var(--card); color: var(--ink);
-        border-radius: 999px; padding: 8px 16px; font-weight: 800; font-size: .95rem;
+        display: flex; align-items: center; justify-content: center; gap: 10px;
+        width: 100%; margin: 18px auto 0;
+        border: none; background: var(--teal); color: #fff;
+        border-radius: 999px; padding: 15px 26px; font-weight: 800; font-size: 1.12rem;
+        box-shadow: var(--shadow); cursor: pointer;
       }
+      .back-btn svg { width: 26px; height: 26px; flex: none; }
       .room-title { flex: 1; min-width: 180px; }
       .room-title h2 { font-size: 1.45rem; }
       .room-title .rt-sub { color: var(--ink-soft); font-weight: 700; font-size: .9rem; }
@@ -330,21 +334,20 @@
       }
       .check-btn:disabled { opacity: .45; cursor: not-allowed; }
       .word-rule { font-size: .9rem; color: var(--ink-soft); font-weight: 700; margin-top: 6px; }
-      .q-nav { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+      .q-nav { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+      .q-nav .nav-arrow { width: 30px; height: 30px; flex: none; }
       .next-btn {
+        display: inline-flex; align-items: center; gap: 10px;
         border: none; border-radius: 999px; background: linear-gradient(180deg, var(--gold-bright), var(--gold));
-        color: #fff8e6; font-weight: 800; font-size: 1.05rem; padding: 13px 28px; box-shadow: var(--shadow);
+        color: #fff8e6; font-weight: 800; font-size: 1.12rem; padding: 12px 22px; box-shadow: var(--shadow);
       }
       .next-btn:disabled { opacity: .45; box-shadow: none; cursor: not-allowed; }
       .prev-btn {
+        display: inline-flex; align-items: center; gap: 10px;
         border: 2px solid var(--line); border-radius: 999px; background: var(--card);
-        color: var(--ink); font-weight: 800; font-size: 1.05rem; padding: 11px 22px;
+        color: var(--ink); font-weight: 800; font-size: 1.12rem; padding: 10px 20px;
       }
       .prev-btn:disabled { opacity: .45; cursor: not-allowed; }
-      .finish-btn {
-        border: none; border-radius: 999px; background: var(--teal); color: #fff;
-        font-weight: 800; font-size: 1.05rem; padding: 13px 24px; box-shadow: var(--shadow);
-      }
       .sheet-row.jump { cursor: pointer; }
       .sheet-row.jump:hover { background: var(--card-2); }
       .sheet-row.jump:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
@@ -474,7 +477,6 @@
       <!-- ============ ROOM ============ -->
       <section id="screen-room" class="screen">
         <div class="room-topbar">
-          <button class="back-btn" id="back-btn" type="button">← House Map</button>
           <div class="room-title">
             <h2 id="room-name"></h2>
             <div class="rt-sub" id="room-sub"></div>
@@ -485,10 +487,10 @@
         <div class="q-card" id="q-card"></div>
         <div class="sheet-panel" id="sheet-panel" aria-label="Exam answer sheet"></div>
         <div class="q-nav">
-          <button class="prev-btn" id="prev-btn" type="button">← Previous</button>
-          <button class="finish-btn" id="finish-btn" type="button">Finish Room ✓</button>
-          <button class="next-btn" id="next-btn" type="button">Next Question →</button>
+          <button class="prev-btn" id="prev-btn" type="button"><svg class="nav-arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 10H11V5L2 12l9 7v-5h11z"/></svg><span>Previous</span></button>
+          <button class="next-btn" id="next-btn" type="button"><span>Next Question</span><svg class="nav-arrow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 10h11V5l9 7-9 7v-5H2z"/></svg></button>
         </div>
+        <button class="back-btn" id="back-btn" type="button"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 21V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M3.5 21h17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="14.8" cy="12.5" r="1.7" fill="#e3a008"/></svg><span>Exit the Room</span></button>
       </section>
 
       <!-- ============ TREASURE ROOM ============ -->
@@ -910,10 +912,9 @@
       renderQuestion();
     }
     $("back-btn").addEventListener("click", function () {
-      stopAudio();
-      // Leaving early keeps every draft answer; the room stays unfinished.
-      showScreen("screen-map");
-      renderMap();
+      // Exiting the room IS finishing it: warn about any unanswered
+      // questions first, then mark the room and award its keys.
+      requestFinish();
     });
 
     function room() { return state.currentRoom; }
@@ -1412,7 +1413,6 @@
         finishRoom();
       }
     }
-    $("finish-btn").addEventListener("click", requestFinish);
     $("fo-cancel").addEventListener("click", function () { $("finish-overlay").classList.remove("show"); });
     $("fo-confirm").addEventListener("click", function () {
       $("finish-overlay").classList.remove("show");

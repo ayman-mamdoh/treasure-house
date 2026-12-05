@@ -333,6 +333,17 @@
       .next-row .btn{flex:1 1 140px; width:auto; margin-top:0}
       .btn:disabled{opacity:.45; cursor:not-allowed; box-shadow:none}
 
+      /* ---------- big arrow navigation directly under the question ---------- */
+      .q-arrownav{display:flex; gap:.7rem; margin-top:1.1rem}
+      .arrow-nav-btn{
+        flex:1 1 0; display:inline-flex; align-items:center; justify-content:center; gap:.5rem;
+        min-height:3.9rem; padding:.65rem .9rem; font-size:1.12rem; line-height:1.15; text-align:center;
+      }
+      .arrow-nav-btn svg{width:2.15rem; height:2.15rem; flex:none}
+      /* ---------- exit the room: the last element at the bottom of the screen ---------- */
+      .room-exit{margin-top:1.1rem}
+      .exit-room-btn{width:100%; min-height:3.2rem; font-size:1.08rem}
+
       /* ---------- writing ---------- */
       .write-prompt{
         background:var(--panel2); border:2px dashed var(--gold); border-radius:14px; padding:.95rem 1.05rem;
@@ -516,7 +527,6 @@
       <!-- ============ ROOM / QUESTIONS ============ -->
       <section class="view" id="view-room">
         <div class="room-top">
-          <button class="btn btn-ghost back" id="backToMapBtn">← House Map</button>
           <div class="room-banner">
             <h2 id="roomTitle">Room</h2>
             <p id="roomSkill">Skill</p>
@@ -550,18 +560,19 @@
             <button class="ll" id="llHint"><span class="ic">💡</span> Hint <small>· a helpful clue</small></button>
             <button class="ll" id="llChance"><span class="ic">🔁</span> Second Chance <small>· answers are marked at the end of the room</small></button>
           </div>
-          <div class="next-row" id="nextRow">
-            <button class="btn btn-ghost" id="prevBtn">← Previous</button>
-            <button class="btn btn-teal" id="nextBtn">Next Question →</button>
-            <button class="btn btn-gold" id="finishRoomBtn">Finish the Room ✔</button>
-          </div>
+        </div>
+        <div class="q-arrownav" aria-label="Previous and next question">
+          <button class="btn btn-ghost arrow-nav-btn" id="prevBtn"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 12H5.5M5.5 12l6.5-6.5M5.5 12l6.5 6.5" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg> Previous</button>
+          <button class="btn btn-teal arrow-nav-btn" id="nextBtn">Next Question <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12h14.5M18.5 12L12 5.5M18.5 12L12 18.5" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+        <div class="room-exit">
+          <button class="btn btn-teal exit-room-btn" id="backToMapBtn">🚪 Exit the Room</button>
         </div>
       </section>
 
       <!-- ============ WRITING ROOM ============ -->
       <section class="view" id="view-writing">
         <div class="room-top">
-          <button class="btn btn-ghost back" id="backToMapBtnW">← House Map</button>
           <div class="room-banner">
             <h2>✍️ Writing Room</h2>
             <p>Writing · 10 marks · 🔑🔑 2 keys</p>
@@ -580,9 +591,9 @@
             <span class="count" id="wordState">Keep writing… ✍️</span>
           </div>
           <p class="teacher-note">⭐ In this game you win the 5 marks for this task when you write <b>40 words or more</b>. Your teacher will read your writing and check the quality — spelling, sentences and ideas — just like the real exam.</p>
-          <div class="next-row show">
-            <button class="btn btn-teal" id="wFinishBtn">Finish the Writing Room ✔</button>
-          </div>
+        </div>
+        <div class="room-exit">
+          <button class="btn btn-teal exit-room-btn" id="backToMapBtnW">🚪 Exit the Room</button>
         </div>
       </section>
 
@@ -1328,7 +1339,6 @@
         if (state.hintFor === key) { $("hintBox").innerHTML = "💡 <b>Hint:</b> " + item.hint; $("hintBox").className = "hint-box show"; }
         else { $("hintBox").className = "hint-box"; $("hintBox").innerHTML = ""; }
         var fb = $("feedbackBox"); fb.className = "feedback"; fb.innerHTML = ""; fb.style.background = ""; fb.style.color = "";
-        $("nextRow").className = "next-row show";
         renderLifelines();
         renderQNav();
       }
@@ -1396,7 +1406,6 @@
         $("hintBox").className = "hint-box"; $("hintBox").innerHTML = "";
         var fb = $("feedbackBox"); fb.className = "feedback"; fb.innerHTML = ""; fb.style.background = ""; fb.style.color = "";
         $("lifelinesBox").style.display = "none";
-        $("nextRow").className = "next-row show";
         renderQNav();
       }
       function refreshGridShading() {
@@ -1480,7 +1489,6 @@
         $("hintBox").className = "hint-box"; $("hintBox").innerHTML = "";
         var fb = $("feedbackBox"); fb.className = "feedback"; fb.innerHTML = ""; fb.style.background = ""; fb.style.color = "";
         $("lifelinesBox").style.display = "none";
-        $("nextRow").className = "next-row show";
         renderQNav();
       }
       function refreshL2Shading() {
@@ -1633,7 +1641,7 @@
         var nav = $("qNav");
         if (!nav) return;
         var stops = roomStops(state.secIdx), cur = currentStopIndex();
-        var html = '<span class="qn-label">🗺️ Answer in ANY order — tap a number to jump. Nothing is marked until you press <b>Finish the Room</b>.</span>';
+        var html = '<span class="qn-label">🗺️ Answer in ANY order — tap a number to jump. Nothing is marked until you press <b>Exit the Room</b>.</span>';
         stops.forEach(function (st, si) {
           var cls = "qn" + (si === cur ? " current" : "") + (stopAnswered(st, state.secIdx) ? " answered" : "");
           html += '<button class="' + cls + '" data-stop="' + si + '" aria-label="Jump to question ' + st.label + '">' + st.label + "</button>";
@@ -1657,7 +1665,6 @@
       }
       $("prevBtn").addEventListener("click", function () { var c = currentStopIndex(); if (c > 0) goToStop(c - 1); });
       $("nextBtn").addEventListener("click", function () { var stops = roomStops(state.secIdx), c = currentStopIndex(); if (c < stops.length - 1) goToStop(c + 1); });
-      $("finishRoomBtn").addEventListener("click", function () { stopSpeak(); requestFinishRoom(); });
 
       /* Shared "finish this room?" confirmation — warns about empty
          answers (they score 0) but always lets the student finish. */
@@ -1746,7 +1753,10 @@
         completeSection(i);
       }
 
-      $("backToMapBtn").addEventListener("click", function () { stopSpeak(); renderMap(); showView("view-map"); });
+      /* Exit IS the finish now: leaving a room runs the exact same finish
+         flow the old Finish the Room button used — warn about empty
+         answers, mark the room, award its keys, back to the house map. */
+      $("backToMapBtn").addEventListener("click", function () { stopSpeak(); requestFinishRoom(); });
 
       /* ================= WRITING =================
          Both tasks stay open together: switch between Task 1 and Task 2
@@ -1760,7 +1770,7 @@
       }
       function countWords(t) { var w = t.trim().split(/\s+/); return t.trim() === "" ? 0 : w.length; }
       function renderWNav() {
-        var sec = SECTIONS[state.secIdx], html = '<span class="qn-label">🗺️ Write the tasks in ANY order — tap a task to jump to it. Your writing is marked when you finish the room.</span>';
+        var sec = SECTIONS[state.secIdx], html = '<span class="qn-label">🗺️ Write the tasks in ANY order — tap a task to jump to it. Your writing is marked when you exit the room.</span>';
         sec.tasks.forEach(function (t, ti) {
           var words = countWords(state.writingText[ti] || "");
           var cls = "qn wide" + (ti === state.wTask ? " current" : "") + (words >= 40 ? " answered" : "");
@@ -1849,8 +1859,10 @@
         state.answeredInSection[i] = sec.tasks.length;
         completeSection(i);
       }
-      $("wFinishBtn").addEventListener("click", function () { requestFinishWriting(); });
-      $("backToMapBtnW").addEventListener("click", function () { renderMap(); showView("view-map"); });
+      /* Same rule in the Writing Room: Exit the Room is the finish —
+         it runs the writing finish flow (under-40-words warning, marking,
+         keys, back to the house map). */
+      $("backToMapBtnW").addEventListener("click", function () { requestFinishWriting(); });
 
       /* ================= SECTION COMPLETION + KEY FLIGHT ================= */
       var pendingKeySlots = [];
