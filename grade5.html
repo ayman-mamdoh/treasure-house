@@ -490,12 +490,12 @@
           </svg>
           <h1>The <span class="gold">Treasure House</span><br />Final Exam</h1>
           <p class="sub">Grade 5 · English · Final Exam — Semester 1, 2025/2026 · First Session (Morning Schools)</p>
-          <p class="sub-ar" dir="rtl">🏠 الامتحان النهائي الرسمي الحقيقي للصف الخامس في شكل لعبة! أربع غرف مثل أقسام الامتحان بالضبط — أكمل كل قسم لتأخذ مفتاحيه، وافتح باب الكنز بـ8 مفاتيح لترى درجتك من 40</p>
+          <p class="sub-ar" dir="rtl">🏠 الامتحان النهائي الرسمي الحقيقي للصف الخامس في شكل لعبة! خمس غرف: الاستماع 1 والاستماع 2 لكل منهما غرفة ومفتاح، وباقي الأقسام لكل منها مفتاحان — افتح باب الكنز بـ8 مفاتيح لترى درجتك من 40</p>
         </div>
 
         <div class="howto">
-          <div class="step"><span class="ic">📝</span><b>The Real Official Final Exam</b><span>Four rooms = the four sections of the real official final exam (Semester 1, 2025/2026): <b>Listening · Grammar/Vocabulary · Reading · Writing</b> — 40 marks in total.</span></div>
-          <div class="step"><span class="ic">🔑</span><b>Finish a Section, Win its Keys</b><span>Listening 🔑🔑 · Grammar/Vocabulary 🔑🔑 · Reading 🔑🔑 · Writing 🔑🔑. Finish a section — any answers — and its 2 keys fly into the Treasure Door. You need all <b>8 keys</b>! Finished rooms <b>stay open</b>: re-enter, change answers and finish again to update your mark — until the Treasure Door opens.</span></div>
+          <div class="step"><span class="ic">📝</span><b>The Real Official Final Exam</b><span>Five rooms = the real official final exam (Semester 1, 2025/2026): <b>Listening 1 · Listening 2 · Grammar/Vocabulary · Reading · Writing</b> — 40 marks in total.</span></div>
+          <div class="step"><span class="ic">🔑</span><b>Finish a Room, Win its Key</b><span>Listening 1 🔑 · Listening 2 🔑 · Grammar/Vocabulary 🔑🔑 · Reading 🔑🔑 · Writing 🔑🔑. Finish a room — any answers — and its key (or keys) fly into the Treasure Door. You need all <b>8 keys</b>! Finished rooms <b>stay open</b>: re-enter, change answers and finish again to update your mark — until the Treasure Door opens.</span></div>
           <div class="step"><span class="ic">🛟</span><b>2 Lifelines to Help You</b><span>50:50 and a Hint — each one works <b>once</b> in the whole exam. And just like the real exam, <b>no answers are marked while you solve</b>: answer in any order, check your answer sheet, then finish the room to get your marks!</span></div>
         </div>
 
@@ -503,7 +503,7 @@
           <label for="studentName">What is your name, explorer?</label>
           <input id="studentName" type="text" autocomplete="off" placeholder="Write your name here…" maxlength="30" />
           <button class="btn btn-gold" id="startBtn">▶ &nbsp;Enter the House</button>
-          <span class="exam-tag">40 marks · Listening 10 · Grammar/Vocabulary 10 · Reading 10 · Writing 10</span>
+          <span class="exam-tag">40 marks · Listening 1: 5 · Listening 2: 5 · Grammar/Vocabulary 10 · Reading 10 · Writing 10</span>
         </div>
       </section>
 
@@ -517,7 +517,7 @@
           <div class="treasure-door" id="treasureDoor">
             <h3>💰 The Treasure Door</h3>
             <div class="key-slots" id="keySlots" aria-label="Treasure door key slots"></div>
-            <p id="treasureStatus">Locked! This door needs <b>8 keys</b> — the keys of all four exam sections.</p>
+            <p id="treasureStatus">Locked! This door needs <b>8 keys</b> — the keys of all five rooms.</p>
             <button class="btn btn-gold" id="openTreasureBtn" style="display:none; width:auto; margin-top:.6rem">Open the Treasure Door!</button>
           </div>
           <div class="rooms" id="roomsGrid"></div>
@@ -540,7 +540,7 @@
             <button class="listen-btn" id="listenBtn">▶ Listen</button>
             <span class="audio-note">🎧 Listen carefully — you cannot see the words! Press Listen again if you need to hear it one more time.</span>
             <span class="plays" id="playsCount"></span>
-            <audio id="clipPlayer" controls preload="auto" playsinline></audio>
+            <audio id="clipPlayer" controls preload="auto" playsinline style="display:none"></audio>
           </div>
           <div class="passage" id="passageBox" style="display:none"></div>
           <div class="pic-prompt" id="picBox" style="display:none">
@@ -678,7 +678,7 @@
            Writing 10 (Task 1 descriptive "My favourite friend" >= 40 words, planning
                        questions shown; Task 2 email to Ali/Aisha about summer
                        hobbies >= 40 words, planning questions shown)
-         Total: 40 marks. Keys: 2 per section x 4 sections = 8 keys.
+         Total: 40 marks. Keys: Listening 1 = 1, Listening 2 = 1, the other three rooms 2 each = 8 keys in 5 rooms.
          A section's keys are won by COMPLETING the section, right or wrong;
          correctness only changes the mark out of 40. */
 
@@ -714,8 +714,8 @@
 
       var SECTIONS = [
         {
-          id: "listening", name: "Listening Room", skill: "Listening", emoji: "🎧", marks: 10, keys: 2,
-          tagline: "Listen and answer · 10 marks",
+          id: "listening1", name: "Listening 1 Room", skill: "Listening 1", emoji: "🎧", marks: 5, keys: 1,
+          tagline: "Listen to five dialogues and match the pictures · 5 marks",
           items: [
             { kind: "listen", part: "Listening 1 · Questions 1–5", partText: "🎧 <b>Listening 1:</b> You are going to hear five short dialogues about activities. Match the pictures with the dialogues. There are 6 pictures — one picture is extra!",
               audio: "Father: It is bedtime, Sara. Come, I will read you a story about a brave little lion.\nSara: Yes, please! I love stories before I sleep.",
@@ -737,6 +737,12 @@
               audio: "Girl: Look at me! I can juggle three balls at the same time.\nFriend: Amazing! One, two, three — you didn't drop any!",
               clip: "d5", picSet: "l1", q: "Listen to Dialogue 5. Which picture matches it?", options: PIC_CARDS_L1, answer: 5,
               hint: "Three balls in the air at the same time! 🤹" },
+          ]
+        },
+        {
+          id: "listening2", name: "Listening 2 Room", skill: "Listening 2", emoji: "🎧", marks: 5, keys: 1,
+          tagline: "Listen to the shopping dialogue and answer · 5 marks",
+          items: [
             { kind: "listen", part: "Listening 2 · Questions 6–10", partText: "🎧 <b>Listening 2:</b> You are going to hear a dialogue between Hilal and Sultan about shopping. Press <b>Listen</b> once to hear the whole dialogue — all five questions are on this screen. Complete each sentence: shade the bubble beside the correct answer, while you listen or after!",
               audio: SHOPPING_DIALOGUE,
               clip: "shop", q: "Sultan is looking for a ________ for his sister.", options: ["cake", "dress", "gift"], answer: 2,
@@ -934,12 +940,17 @@
          some restricted mobile web viewers refuse to load media into an
          <audio> element from data: or blob: URLs at all (the player sits
          at 0:00 / 0:00 and stays silent), while plain JavaScript and Web
-         Audio work fine there. So every clip is decoded up front into an
-         AudioBuffer via decodeAudioData; pressing Listen resumes the
-         AudioContext inside the tap itself and plays the buffer through
-         an AudioBufferSourceNode — no <audio> element, no media URL.
-         The visible <audio> player stays in the card, fed with a blob:
-         URL, purely as a last-resort fallback if Web Audio is missing. */
+         Audio work fine there. So pressing Listen creates/resumes the
+         real AudioContext inside the tap itself, decodes the clip on
+         that same context via decodeAudioData (the buffer is cached, so
+         later plays start at once), and plays it through an
+         AudioBufferSourceNode — no <audio> element, no media URL.
+         Decoding anywhere else (e.g. an offline context at page load)
+         silently produced no sound in some phone viewers, so it is not
+         used. If decoding fails the Listen button says so — a clip is
+         never skipped silently. The hidden <audio> player is fed with a
+         blob: URL purely as a last-resort fallback, shown only if Web
+         Audio is entirely missing. */
       var playerBtn = null, blobURLs = {}, loadedKey = null;
       var clipBuffers = {}, clipWaiters = {}, WAC = null, waSource = null, waPendingKey = null;
       function clipArrayBuffer(key) {
@@ -950,9 +961,21 @@
         for (var i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
         return buf;
       }
+      function waAvailable() { return !!(window.AudioContext || window.webkitAudioContext); }
+      /* Create/resume the ONE real AudioContext. This is only ever called
+         from inside a Listen tap (directly, or via decodeClip/startWA/
+         playClipSequence on that same tap), so the context is unlocked
+         by the student's own gesture before anything is decoded. */
       function waCtx() {
         if (!WAC) { try { WAC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { WAC = null; } }
+        if (WAC && WAC.state === "suspended") { try { var rp = WAC.resume(); if (rp && rp.catch) rp.catch(function () {}); } catch (e) {} }
         return WAC;
+      }
+      /* A sound failure is NEVER silent: the Listen button itself says so,
+         and tapping it again retries the decode from scratch. */
+      function showAudioError(btn) {
+        if (playerBtn === btn) playerBtn = null;
+        if (btn) { btn.classList.remove("playing"); btn.textContent = "⚠️ Sound failed — tap Listen to try again"; }
       }
       function decodeClip(key, done) {
         if (clipBuffers[key]) { if (done) done(clipBuffers[key]); return; }
@@ -968,15 +991,13 @@
         try {
           var raw = clipArrayBuffer(key);
           if (!raw) { finish(null); return; }
-          var dec = null;
-          try { dec = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 44100); } catch (e) { dec = null; }
-          if (!dec) dec = waCtx();
-          if (!dec || !dec.decodeAudioData) { finish(null); return; }
-          var p = dec.decodeAudioData(raw, function (b) { finish(b); }, function () { finish(null); });
+          /* decode on the real AudioContext created/resumed by the tap */
+          var ctx = waCtx();
+          if (!ctx || !ctx.decodeAudioData) { finish(null); return; }
+          var p = ctx.decodeAudioData(raw, function (b) { finish(b); }, function () { finish(null); });
           if (p && p.catch) p.catch(function () { finish(null); });
         } catch (e) { finish(null); }
       }
-      function decodeAllClips() { for (var k in CLIPS) { if (Object.prototype.hasOwnProperty.call(CLIPS, k)) decodeClip(k, null); } }
       function clipBlobURL(key) {
         if (blobURLs[key]) return blobURLs[key];
         var src = key && CLIPS[key];
@@ -1020,7 +1041,7 @@
           decodeClip(key, function (b) {
             if (waPendingKey !== key) return;
             waPendingKey = null;
-            if (b) startWA(key, btn, onStart); else fallbackPlay(key, btn, onStart);
+            if (b) startWA(key, btn, onStart); else showAudioError(btn);
           });
           return true;
         }
@@ -1036,27 +1057,30 @@
           node.start(0);
           if (onStart) onStart();
           return true;
-        } catch (e) { waSource = null; return false; }
+        } catch (e) { waSource = null; showAudioError(btn); return true; }
       }
+      /* Last resort ONLY, when Web Audio is entirely missing. */
       function fallbackPlay(key, btn, onStart) {
         var el = $("clipPlayer");
-        if (!el) { resetPlayerBtn(); return; }
+        if (!el) { showAudioError(btn); return; }
+        el.style.display = "block";
         loadClip(key);
         playerBtn = btn;
         btn.classList.add("playing"); btn.textContent = "🔊 Listening…";
         el.onended = resetPlayerBtn;
-        el.onerror = resetPlayerBtn;
+        el.onerror = function () { showAudioError(btn); };
         try { el.currentTime = 0; } catch (e) {}
         var p = el.play();
-        if (p && p.then) p.then(function () { if (onStart) onStart(); }, function () { resetPlayerBtn(); });
+        if (p && p.then) p.then(function () { if (onStart) onStart(); }, function () { showAudioError(btn); });
         else if (onStart) onStart();
       }
       function playClip(key, btn, onStart) {
         if (!key || !CLIPS[key]) return;
-        loadClip(key); /* keep the fallback player fed for this question */
         var el = $("clipPlayer");
         try { if (el) el.pause(); } catch (e) {}
-        if (!startWA(key, btn, onStart)) fallbackPlay(key, btn, onStart);
+        /* the <audio> blob player is used only if Web Audio is missing */
+        if (!waAvailable()) { fallbackPlay(key, btn, onStart); return; }
+        if (!startWA(key, btn, onStart)) showAudioError(btn);
       }
       /* Listening 1 is ONE task in the real exam: a single Listen press
          plays all five dialogues in order, one after the other, and the
@@ -1079,7 +1103,7 @@
           if (!buf) {
             decodeClip(key, function (b) {
               if (token !== waSeqToken) return;
-              if (b) playAt(idx); else playAt(idx + 1);
+              if (b) playAt(idx); else { waSeqToken++; showAudioError(btn); }
             });
             return;
           }
@@ -1093,23 +1117,25 @@
             node.onended = function () { if (waSource === node) waSource = null; playAt(idx + 1); };
             node.start(0);
             if (!started) { started = true; if (onStart) onStart(); }
-          } catch (e) { playAt(idx + 1); }
+          } catch (e) { waSeqToken++; showAudioError(btn); }
         }
         playAt(0);
       }
+      /* Last resort ONLY, when Web Audio is entirely missing. */
       function fallbackSequence(keys, idx, btn, onStart) {
         if (idx >= keys.length) { resetPlayerBtn(); return; }
         var el = $("clipPlayer");
-        if (!el) { resetPlayerBtn(); return; }
+        if (!el) { showAudioError(btn); return; }
+        el.style.display = "block";
         loadedKey = null; loadClip(keys[idx]);
         playerBtn = btn;
         btn.classList.add("playing");
         btn.textContent = "🔊 Listening… Dialogue " + (idx + 1) + " of " + keys.length;
         el.onended = function () { fallbackSequence(keys, idx + 1, btn, null); };
-        el.onerror = resetPlayerBtn;
+        el.onerror = function () { showAudioError(btn); };
         try { el.currentTime = 0; } catch (e) {}
         var pr = el.play();
-        if (pr && pr.then) pr.then(function () { if (onStart) onStart(); }, function () { resetPlayerBtn(); });
+        if (pr && pr.then) pr.then(function () { if (onStart) onStart(); }, function () { showAudioError(btn); });
         else if (onStart) onStart();
       }
       function stopSpeak() {
@@ -1118,9 +1144,8 @@
         try { if (el) { el.pause(); el.currentTime = 0; } } catch (e) {}
         if (playerBtn) { playerBtn.classList.remove("playing"); playerBtn = null; }
       }
-      /* decode every embedded clip to an AudioBuffer as the page loads,
-         so the first Listen tap can start playback immediately */
-      decodeAllClips();
+      /* Nothing is decoded at page load: the first Listen tap creates/
+         resumes the AudioContext and decodes on it (see above). */
 
       /* ================= MAP ================= */
       /* ================= FREE NAVIGATION HELPERS =================
@@ -1135,22 +1160,23 @@
         var sec = SECTIONS[i], n = 0, q;
         if (sec.writing) { state.writingText.forEach(function (t) { if (t && t.trim()) n++; }); return n; }
         for (q = 0; q < sec.items.length; q++) {
-          if (sec.id === "listening" && q < 5) { if (state.l1Answers[q] !== null && state.l1Answers[q] !== undefined) n++; }
-          else if (sec.id === "listening" && q >= 5) { if (state.l2Answers[q - 5] !== null && state.l2Answers[q - 5] !== undefined) n++; }
+          if (sec.id === "listening1") { if (state.l1Answers[q] !== null && state.l1Answers[q] !== undefined) n++; }
+          else if (sec.id === "listening2") { if (state.l2Answers[q] !== null && state.l2Answers[q] !== undefined) n++; }
           else if (getAnswer(i, q) !== null) n++;
         }
         return n;
       }
-      /* The stops of the in-room question sheet. Listening 1 (items 1-5)
-         is ONE stop — its unified grid screen; Listening 2 (items 6-10)
-         is ONE stop too — its unified all-questions screen; everything
-         else is one stop per question. */
+      /* The stops of the in-room question sheet. Each listening room is
+         ONE stop — Listening 1 its unified grid screen, Listening 2 its
+         unified all-questions screen; everything else is one stop per
+         question. */
       function roomStops(i) {
         var sec = SECTIONS[i], stops = [], q;
         if (sec.writing) return stops;
-        if (sec.id === "listening") {
+        if (sec.id === "listening1") {
           stops.push({ q: 0, label: "1–5", grid: true });
-          stops.push({ q: 5, label: "6–10", grid2: true });
+        } else if (sec.id === "listening2") {
+          stops.push({ q: 0, label: "6–10", grid2: true });
         } else {
           for (q = 0; q < sec.items.length; q++) stops.push({ q: q, label: String(q + 1) });
         }
@@ -1238,10 +1264,12 @@
            Rooms stay open after finishing, so the unified screens are used
            on every visit — re-entering a finished Listening Room shows the
            same grid/sheet with the student's shading still in place, ready
-           to change, never a locked or per-question fallback. */
-        if (sec.id === "listening" && state.qIdx < 5) { renderGridTask(); return; }
-        /* Listening 2 (items 6-10) is a single all-questions screen too */
-        if (sec.id === "listening" && state.qIdx >= 5) { renderGrid2Task(); return; }
+           to change, never a locked or per-question fallback. Each
+            listening part is its own room with its own key, marked
+            separately on Exit. */
+        if (sec.id === "listening1") { renderGridTask(); return; }
+        /* Listening 2 is its own room, a single all-questions screen too */
+        if (sec.id === "listening2") { renderGrid2Task(); return; }
         state.gridActive = false;
         state.grid2Active = false;
         /* the Previous/Next arrow row belongs to the paged rooms only —
@@ -1357,7 +1385,7 @@
                message and nothing changes.
          The five rows are NOT marked on this screen — like every other
          question in the exam, they are marked once, against the official
-         keys, when the student finishes the Listening Room. */
+         key, when the student exits the Listening 1 Room. */
       function renderGridTask() {
         var sec = SECTIONS[state.secIdx], first = sec.items[0];
         state.gridActive = true;
@@ -1406,13 +1434,14 @@
           });
         }
         refreshGridShading();
-        $("hintBox").className = "hint-box"; $("hintBox").innerHTML = "";
+        restoreListenHint();
         var fb = $("feedbackBox"); fb.className = "feedback"; fb.innerHTML = ""; fb.style.background = ""; fb.style.color = "";
-        $("lifelinesBox").style.display = "none";
+        $("lifelinesBox").style.display = "";
+        renderLifelines();
         /* NO pagination inside Listening: this sheet holds all five
            dialogues at once, so the Previous/Next Question arrows are
-           hidden — the only way onward is the 6–10 part chip above or
-           Exit the Room below, exactly like turning over the exam paper */
+           hidden — the only way onward is Exit the Room below, which
+           marks this room and awards its own key */
         var an1 = $("qArrowNav"); if (an1) an1.style.display = "none";
         renderQNav();
       }
@@ -1420,10 +1449,14 @@
         var btns = $("optionsBox").querySelectorAll(".bubble-opt");
         for (var i = 0; i < btns.length; i++) {
           var r = parseInt(btns[i].getAttribute("data-row"), 10), c = parseInt(btns[i].getAttribute("data-col"), 10);
+          var elim = state.elim[ansKey(state.secIdx, r)] || [];
           btns[i].classList.toggle("selected", state.l1Answers[r] === c);
+          btns[i].classList.toggle("eliminated", elim.indexOf(c) !== -1);
+          btns[i].disabled = elim.indexOf(c) !== -1;
         }
       }
       function selectGridBubble(r, c) {
+        if ((state.elim[ansKey(state.secIdx, r)] || []).indexOf(c) !== -1) return; /* removed by 50:50 */
         var letters = "ABCDEF";
         /* rule 2: a picture may be used in one row only — refuse the tap */
         for (var other = 0; other < 5; other++) {
@@ -1456,7 +1489,7 @@
          and nothing is marked until Finish the Room — same as the rest
          of the exam. */
       function renderGrid2Task() {
-        var sec = SECTIONS[state.secIdx], first = sec.items[5];
+        var sec = SECTIONS[state.secIdx], first = sec.items[0];
         state.gridActive = false;
         state.grid2Active = true;
         stopSpeak();
@@ -1477,11 +1510,12 @@
         $("qText").innerHTML = "🎧 Press <b>Listen</b> — you will hear the whole shopping dialogue in one go. All five questions are here on this screen: shade <b>one bubble in each question</b>, while you listen or after — you can change any answer until you finish the room!";
         var letters = ["A", "B", "C"], html = "", r, c;
         for (r = 0; r < 5; r++) {
-          var item = sec.items[5 + r];
+          var item = sec.items[r];
           html += '<div class="l2-q"><p class="l2-stem"><span class="l2-num">' + (r + 6) + ".</span> " +
             item.q.replace(/________/g, '<span class="blank">________</span>') + '</p><div class="options l2-opts">';
           for (c = 0; c < item.options.length; c++) {
-            html += '<button class="opt' + (state.l2Answers[r] === c ? " selected" : "") + '" data-lq="' + r + '" data-opt="' + c + '"><span class="bubble"></span><span class="letter">' + letters[c] + '</span><span>' + item.options[c] + "</span></button>";
+            var elimL2 = (state.elim[ansKey(state.secIdx, r)] || []).indexOf(c) !== -1;
+            html += '<button class="opt' + (state.l2Answers[r] === c ? " selected" : "") + (elimL2 ? " eliminated" : "") + '" data-lq="' + r + '" data-opt="' + c + '"' + (elimL2 ? " disabled" : "") + '><span class="bubble"></span><span class="letter">' + letters[c] + '</span><span>' + item.options[c] + "</span></button>";
           }
           html += "</div></div>";
         }
@@ -1494,9 +1528,10 @@
             selectL2Option(parseInt(this.getAttribute("data-lq"), 10), parseInt(this.getAttribute("data-opt"), 10));
           });
         }
-        $("hintBox").className = "hint-box"; $("hintBox").innerHTML = "";
+        restoreListenHint();
         var fb = $("feedbackBox"); fb.className = "feedback"; fb.innerHTML = ""; fb.style.background = ""; fb.style.color = "";
-        $("lifelinesBox").style.display = "none";
+        $("lifelinesBox").style.display = "";
+        renderLifelines();
         /* same rule on the Listening 2 sheet: all five questions are on
            this one screen, so no Previous/Next Question pagination */
         var an2 = $("qArrowNav"); if (an2) an2.style.display = "none";
@@ -1506,7 +1541,10 @@
         var btns = $("optionsBox").querySelectorAll(".opt");
         for (var i = 0; i < btns.length; i++) {
           var r = parseInt(btns[i].getAttribute("data-lq"), 10), c = parseInt(btns[i].getAttribute("data-opt"), 10);
+          var elim = state.elim[ansKey(state.secIdx, r)] || [];
           btns[i].classList.toggle("selected", state.l2Answers[r] === c);
+          btns[i].classList.toggle("eliminated", elim.indexOf(c) !== -1);
+          btns[i].disabled = elim.indexOf(c) !== -1;
         }
       }
       /* Tapping a bubble on the Listening 2 screen only shades it in —
@@ -1515,10 +1553,37 @@
          The choice is recorded at once and marked only at Finish the
          Room, exactly like every other question in the exam. */
       function selectL2Option(r, c) {
+        if ((state.elim[ansKey(state.secIdx, r)] || []).indexOf(c) !== -1) return; /* removed by 50:50 */
         state.l2Answers[r] = (state.l2Answers[r] === c) ? null : c;
         beep(520, 0.08);
         refreshL2Shading();
         renderQNav();
+      }
+      /* Lifelines on a one-sheet listening room: 50:50 and Hint work on
+         the FIRST question that is still unanswered (Dialogue 1-5 in
+         Listening 1, Question 6-10 in Listening 2) — the feedback/hint
+         box names that question, so the student always knows which one
+         the lifeline helped with. Eliminations and the hint are kept in
+         state.elim/state.hintFor, so they survive leaving and
+         re-entering the room. */
+      function listenHelperTarget() {
+        var answers = state.gridActive ? state.l1Answers : state.l2Answers;
+        for (var r = 0; r < 5; r++) if (answers[r] === null || answers[r] === undefined) return r;
+        return 0;
+      }
+      function listenHelperLabel(r) {
+        return state.gridActive ? "Dialogue " + (r + 1) : "Question " + (r + 6);
+      }
+      function restoreListenHint() {
+        var hb = $("hintBox"), sec = SECTIONS[state.secIdx];
+        hb.className = "hint-box"; hb.innerHTML = "";
+        if (!state.hintFor) return;
+        var parts = state.hintFor.split("-");
+        if (parseInt(parts[0], 10) !== state.secIdx) return;
+        var r = parseInt(parts[1], 10);
+        if (!(r >= 0 && r < sec.items.length)) return;
+        hb.innerHTML = "💡 <b>Hint for " + listenHelperLabel(r) + ":</b> " + sec.items[r].hint;
+        hb.className = "hint-box show";
       }
       function lastPartName(sec) {
         for (var i = state.qIdx; i >= 0; i--) { if (sec.items[i].part) return sec.items[i].part; }
@@ -1595,7 +1660,37 @@
 
       /* ================= LIFELINES ================= */
       $("llFifty").addEventListener("click", function () {
-        if (!state.lifelines.fifty || state.gridActive || state.grid2Active) return;
+        if (!state.lifelines.fifty) return;
+        if (state.gridActive || state.grid2Active) {
+          /* one-sheet listening room: help the first unanswered question */
+          var secL = SECTIONS[state.secIdx], rL = listenHelperTarget(), itemL = secL.items[rL];
+          var keyL = ansKey(state.secIdx, rL);
+          var elimL = state.elim[keyL] ? state.elim[keyL].slice() : [];
+          var wrongL = [];
+          itemL.options.forEach(function (_, oi) {
+            if (oi === itemL.answer || elimL.indexOf(oi) !== -1) return;
+            /* in Listening 1, a picture already used in another row is
+               already ruled out — spend the lifeline on live options */
+            if (state.gridActive) {
+              for (var other = 0; other < 5; other++) if (other !== rL && state.l1Answers[other] === oi) return;
+            }
+            wrongL.push(oi);
+          });
+          if (!wrongL.length) return; /* nothing it can remove — keep the lifeline */
+          state.lifelines.fifty = false;
+          wrongL.sort(function () { return Math.random() - 0.5; });
+          wrongL.slice(0, Math.min(2, wrongL.length)).forEach(function (oi) { elimL.push(oi); });
+          state.elim[keyL] = elimL;
+          var answersL = state.gridActive ? state.l1Answers : state.l2Answers;
+          if (answersL[rL] !== null && answersL[rL] !== undefined && elimL.indexOf(answersL[rL]) !== -1) answersL[rL] = null;
+          if (state.gridActive) refreshGridShading(); else refreshL2Shading();
+          var fbL = $("feedbackBox");
+          fbL.className = "feedback show"; fbL.style.background = "var(--gold-soft)"; fbL.style.color = "var(--gold-deep)";
+          fbL.innerHTML = "✂️ <b>50:50 for " + listenHelperLabel(rL) + ":</b> two wrong answers are faded out on the sheet!";
+          beep(520, 0.12);
+          renderLifelines(); renderQNav();
+          return;
+        }
         state.lifelines.fifty = false;
         var item = currentItem(), key = ansKey(state.secIdx, state.qIdx);
         var elim = state.elim[key] ? state.elim[key].slice() : [];
@@ -1620,7 +1715,16 @@
         renderLifelines();
       });
       $("llHint").addEventListener("click", function () {
-        if (!state.lifelines.hint || state.gridActive || state.grid2Active) return;
+        if (!state.lifelines.hint) return;
+        if (state.gridActive || state.grid2Active) {
+          var rH = listenHelperTarget();
+          state.lifelines.hint = false;
+          state.hintFor = ansKey(state.secIdx, rH);
+          restoreListenHint();
+          beep(520, 0.12);
+          renderLifelines();
+          return;
+        }
         state.lifelines.hint = false;
         state.hintFor = ansKey(state.secIdx, state.qIdx);
         var hb = $("hintBox");
@@ -1652,17 +1756,16 @@
         var nav = $("qNav");
         if (!nav) return;
         var stops = roomStops(state.secIdx), cur = currentStopIndex();
-        /* In the Listening Room the two chips are not question numbers —
-           they are the two parts of ONE exam paper (Listening 1 and
-           Listening 2), each part a single sheet with all its questions
-           on it; the label says exactly that. */
-        var isListening = SECTIONS[state.secIdx].id === "listening";
+        /* In a listening room the single chip is not a question number —
+           the whole room is one sheet with all five questions on it; the
+           label says exactly that. */
+        var isListening = SECTIONS[state.secIdx].id === "listening1" || SECTIONS[state.secIdx].id === "listening2";
         var html = isListening
-          ? '<span class="qn-label">🎧 <b>One listening paper, two parts.</b> Tap <b>1–5</b> or <b>6–10</b> to move between the parts — on each part, <b>every question is on the sheet in front of you</b>: press Listen and shade any bubble, in any question, in any order. Nothing is marked until you press <b>Exit the Room</b>.</span>'
+          ? '<span class="qn-label">🎧 <b>One sheet, all five questions.</b> Press <b>Listen</b> and shade any bubble, in any question, in any order. Nothing is marked until you press <b>Exit the Room</b> — this room has its own key! 🔑</span>'
           : '<span class="qn-label">🗺️ Answer in ANY order — tap a number to jump. Nothing is marked until you press <b>Exit the Room</b>.</span>';
         stops.forEach(function (st, si) {
           var cls = "qn" + (si === cur ? " current" : "") + (stopAnswered(st, state.secIdx) ? " answered" : "");
-          var aria = isListening ? "Go to the Listening part with questions " + st.label : "Jump to question " + st.label;
+          var aria = isListening ? "This room's listening sheet, questions " + st.label : "Jump to question " + st.label;
           html += '<button class="' + cls + '" data-stop="' + si + '" aria-label="' + aria + '">' + st.label + "</button>";
         });
         nav.innerHTML = html;
@@ -1706,10 +1809,10 @@
       function unansweredLabels(i) {
         var sec = SECTIONS[i], labels = [];
         sec.items.forEach(function (item, q) {
-          if (sec.id === "listening" && q < 5) {
+          if (sec.id === "listening1") {
             if (state.l1Answers[q] === null || state.l1Answers[q] === undefined) labels.push("Dialogue " + (q + 1));
-          } else if (sec.id === "listening" && q >= 5) {
-            if (state.l2Answers[q - 5] === null || state.l2Answers[q - 5] === undefined) labels.push("Question " + (q + 1));
+          } else if (sec.id === "listening2") {
+            if (state.l2Answers[q] === null || state.l2Answers[q] === undefined) labels.push("Question " + (q + 6));
           } else if (getAnswer(i, q) === null) labels.push("Question " + (q + 1));
         });
         return labels;
@@ -1733,23 +1836,23 @@
         state.results = state.results.filter(function (r) { return r.section !== sec.skill; });
         sec.items.forEach(function (item, q) {
           var chosen, correct;
-          if (sec.id === "listening" && q < 5) {
+          if (sec.id === "listening1") {
             chosen = (state.l1Answers[q] === undefined) ? null : state.l1Answers[q];
             correct = chosen !== null && chosen === item.answer;
             if (correct) score++;
             state.results.push({
-              section: sec.skill, label: "Listening · Listening 1 · Questions 1–5",
+              section: sec.skill, label: "Listening 1 · Questions 1–5",
               q: item.q, transcript: item.audio,
               chosen: chosen === null ? "No answer" : item.options[chosen], correctText: item.options[item.answer], correct: correct, secondTry: false
             });
             return;
           }
-          if (sec.id === "listening" && q >= 5) {
-            chosen = (state.l2Answers[q - 5] === undefined) ? null : state.l2Answers[q - 5];
+          if (sec.id === "listening2") {
+            chosen = (state.l2Answers[q] === undefined) ? null : state.l2Answers[q];
             correct = chosen !== null && chosen === item.answer;
             if (correct) score++;
             state.results.push({
-              section: sec.skill, label: "Listening · Listening 2 · Questions 6–10",
+              section: sec.skill, label: "Listening 2 · Questions 6–10",
               q: item.q, transcript: item.audio,
               chosen: chosen === null ? "No answer" : item.options[chosen], correctText: item.options[item.answer], correct: correct, secondTry: false
             });
