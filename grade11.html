@@ -712,6 +712,8 @@
 
       var JULIANE = "Juliane and her parents lived in Peru, a country in South America. In the summer of 1971, Juliane, who was 17 years old, took a flight from Lima, the capital city, to Pucallpa, a town in the rainforest. She was going to visit her father, who was working there as a biologist.<br><br>Sadly, the plane never arrived in Pucallpa. During the flight, the plane flew into a big storm. Unfortunately, it crashed into the rainforest and fell more than 3,000 metres. Juliane was still sitting in her seat when it hit the ground. She survived the fall, which was almost a miracle.<br><br>Juliane was injured. She had a broken bone in her neck and many cuts on her arms. She had lost one shoe and her glasses, but she could still walk. First, she tried to find other people who might be alive, but she did not see anyone. Then she looked for food. She was lucky to find a small bag of sweets that had fallen from the plane. That was the only food she had. She was happy to find a river, so she could drink clean water.<br><br>Juliane's father had taught her how to survive in the rainforest. He had worked there for many years and had shared his knowledge with her. Juliane remembered that following a river could lead to people, so she started walking along a small river.<br><br>For nine days, Juliane walked and sometimes swam. She had no shoes and was very tired. Her injuries got worse, and insects bit her skin. However, she did not give up. Finally, she found a small wooden house near the river. She knocked on the door, but no one was there. She walked around the house and saw a small boat. She could not take it because of her injuries, so she decided to wait until somebody came to help her.<br><br>A few hours later, the owners of the house returned. They were surprised to see her and quickly helped her. The next day, they took her to a village by boat. From there, Juliane flew to a hospital in Pucallpa. Everyone was amazed that she had survived. Her family was very happy and thankful to see her again.";
 
+      var GRM_TEXT_SAH = "Sara: Our class trip is next Thursday. Have you ever <b>(1)</b> ______ to the National Museum?<br>Ali: Yes, I went last year. The guide <b>(2)</b> ______ very friendly and explained everything clearly.<br>Sara: Teacher says we <b>(3)</b> ______ arrive at school by seven o’clock.<br>Ali: The bus <b>(4)</b> ______ leaves first will carry our class.<br>Sara: If we arrive early, we <b>(5)</b> ______ see the new exhibition before it gets busy.";
+      var VCB_TEXT_SAH = "The Arabian oryx is a white antelope that once lived across the deserts of Oman. Hunting reduced its numbers so much that it nearly became <b>(6)</b> ______ in the wild. To save it, Oman created a protected <b>(7)</b> ______ where oryx could live safely. Rangers watch the animals and make sure they have enough food and water during dry <b>(8)</b> ______. Today, visitors can see oryx in reserves, and their numbers are slowly <b>(9)</b> ______. Protecting the oryx shows how a country can <b>(10)</b> ______ an animal that was almost lost forever.";
       var SECTIONS = [
         {
           id: "listening", name: "Listening Room", skill: "Listening", emoji: "🎧", marks: 15, keys: 2,
@@ -776,91 +778,129 @@
           ]
         },
         {
-          id: "vocabgrammar", name: "Vocabulary / Grammar Room", skill: "Vocabulary / Grammar", emoji: "🔤", marks: 10, keys: 2,
-          tagline: "Complete the words · one-word grammar · the body-language cloze · 10 marks",
+          id: "vocabgrammar", name: "Grammar / Vocabulary Room", skill: "Grammar / Vocabulary", emoji: "🔤", marks: 10, keys: 2,
+          tagline: "Grammar dialogue (5 gaps × 2 options) + Vocabulary text (5 gaps × 3 options) · 10 marks",
           items: [
-            { kind: "short", exact: true, mark: 0.5, part: "Vocabulary · Items 1–5", partText: "✏️ <b>Vocabulary:</b> For each item, read the definition and the example. Then type the complete word in the box. You are given the first letter(s) of the word. Make sure your spelling is correct — each item is worth ½ mark!",
-              q: "(noun) a record of news, people's opinions, photos, and videos on the internet — “They wrote about their experiences on a b________.”",
-              inputHint: "Type the complete word here…", emptyMsg: "✍️ Write the word in the box first — it starts with “b”!",
-              answerText: "blog", accept: ["blog"],
-              hint: "It starts with “b” and rhymes with “log” — people write their experiences on it. 💻" },
-            { kind: "short", exact: true, mark: 0.5,
-              q: "(verb) to show, make something known — “She did not want to rev________ her secret.”",
-              inputHint: "Type the complete word here…", emptyMsg: "✍️ Write the word in the box first — it starts with “rev”!",
-              answerText: "reveal", accept: ["reveal"],
-              hint: "“rev” + 3 more letters. To ______ a secret = to show it, to make it known. 🤫" },
-            { kind: "short", exact: true, mark: 0.5,
-              q: "(noun) a fight or disagreement between people — “There was a conf________ between two students because they wanted the same book.”",
-              inputHint: "Type the complete word here…", emptyMsg: "✍️ Write the word in the box first — it starts with “conf”!",
-              answerText: "conflict", accept: ["conflict"],
-              hint: "“conf” + 4 more letters — a fight or disagreement between people. ⚔️" },
-            { kind: "short", exact: true, mark: 0.5,
-              q: "(adjective) able to be obtained, used, or reached — “Her new book is avai________ in bookstores across the world.”",
-              inputHint: "Type the complete word here…", emptyMsg: "✍️ Write the word in the box first — it starts with “avai”!",
-              answerText: "available", accept: ["available"],
-              hint: "“avai” + 5 more letters. If a book is in the bookstores, it is ______ to buy. 📚" },
-            { kind: "short", exact: true, mark: 0.5,
-              q: "(adjective) very beautiful or attractive — “The view from the mountain was stu________.”",
-              inputHint: "Type the complete word here…", emptyMsg: "✍️ Write the word in the box first — it starts with “stu”!",
-              answerText: "stunning", accept: ["stunning"],
-              hint: "“stu” + 5 more letters — double “n” in the middle! A very beautiful view. 🏔️" },
-            { kind: "short", exact: true, mark: 0.5, part: "Grammar · Items 6–10", partText: "✏️ <b>Grammar:</b> Complete each sentence with ONE word only. Type the word in the box — spelling must be correct. Each item is worth ½ mark!",
-              q: "She ________ playing the piano now.",
-              inputHint: "Type ONE word here…", emptyMsg: "✍️ Write the word in the box first — present continuous: “She ___ playing…”",
-              answerText: "is", accept: ["is"],
-              hint: "Present continuous with “she”: She ___ playing the piano NOW. 🎹" },
-            { kind: "short", exact: true, mark: 0.5,
-              q: "She ________ reading a book when I called her.",
-              inputHint: "Type ONE word here…", emptyMsg: "✍️ Write the word in the box first — this happened in the past!",
-              answerText: "was", accept: ["was"],
-              hint: "Past continuous: “when I called her” is past — She ___ reading. 📖" },
-            { kind: "short", exact: true, mark: 0.5,
-              q: "________ you go to school yesterday?",
-              inputHint: "Type ONE word here…", emptyMsg: "✍️ Write the word in the box first — it's a question about yesterday!",
-              answerText: "Did", accept: ["did"],
-              hint: "A past-simple question with “you go… yesterday?” starts with D____. ❓" },
-            { kind: "short", exact: true, mark: 0.5,
-              q: "The students ________ given gifts by their teacher yesterday.",
-              inputHint: "Type ONE word here…", emptyMsg: "✍️ Write the word in the box first — “the students” is plural, and it's passive!",
-              answerText: "were", accept: ["were"],
-              hint: "Passive voice, past, plural: The students ___ given gifts. 🎁" },
-            { kind: "short", exact: true, mark: 0.5,
-              q: "I ________ going to visit my friend next week.",
-              inputHint: "Type ONE word here…", emptyMsg: "✍️ Write the word in the box first — “be going to” with “I”!",
-              answerText: "am", accept: ["am"],
-              hint: "Careful! “I ___ going to…” — the verb BE with “I” is a two-letter word. (The official guide prints “will” here by mistake — “am” is the correct word.) ✔" },
-            { kind: "mcq", mark: 0.5, part: "Grammar / Vocabulary Cloze · Items 11–20", partText: "✏️ <b>Grammar / Vocabulary Cloze:</b> Read the text about body language. For each gap (11–20), choose the correct word. The full text stays on the screen — find your gap number in it! Each gap is worth ½ mark.",
-              passage: CLOZE,
-              q: "Gap (11): “Body language is an important part of ________.”", options: ["transition", "communication", "innovation", "destination"], answer: 1,
-              hint: "Body language is a way of sending messages — a part of… 🗣️" },
-            { kind: "mcq", mark: 0.5, passage: CLOZE,
-              q: "Gap (12): “People ________ use different gestures…”", options: ["whose", "who", "how", "where"], answer: 1,
-              hint: "A relative pronoun for PEOPLE: people ___ use gestures." },
-            { kind: "mcq", mark: 0.5, passage: CLOZE,
-              q: "Gap (13): “…can send meaningful ________ without words.”", options: ["plans", "habits", "messages", "devices"], answer: 2,
-              hint: "You SEND these when you communicate — without words. ✉️" },
-            { kind: "mcq", mark: 0.5, passage: CLOZE,
-              q: "Gap (14): “Some ________ are easy to understand…”", options: ["topics", "signs", "forms", "ideas"], answer: 1,
-              hint: "Gestures are a kind of ______ — like road signs that you read with your eyes. 🚸" },
-            { kind: "mcq", mark: 0.5, passage: CLOZE,
-              q: "Gap (15): “…are easy to understand, ________ others might have different meanings…”", options: ["what", "as", "while", "when"], answer: 2,
-              hint: "This word contrasts two facts: some are easy, ______ others are different." },
-            { kind: "mcq", mark: 0.5, passage: CLOZE,
-              q: "Gap (16): “For example, ________ the USA, strong eye contact shows…”", options: ["on", "in", "of", "from"], answer: 1,
-              hint: "Countries take IN: ___ the USA, ___ Japan, ___ Oman. 🌍" },
-            { kind: "mcq", mark: 0.5, passage: CLOZE,
-              q: "Gap (17): “…strong eye contact shows ________ in oneself…”", options: ["privacy", "confidence", "influence", "shyness"], answer: 1,
-              hint: "Looking people in the eye shows you believe in yourself — the opposite of shyness. 💪" },
-            { kind: "mcq", mark: 0.5, passage: CLOZE,
-              q: "Gap (18): “In the future, technology ________ help us understand body language better.”", options: ["is", "be", "will", "was"], answer: 2,
-              hint: "“In the future” + a base verb (help) — which word makes the future? 🔮" },
-            { kind: "mcq", mark: 0.5, passage: CLOZE,
-              q: "Gap (19): “…during ________ talks.”", options: ["harmful", "busy", "online", "valuable"], answer: 2,
-              hint: "Virtual reality and avatars are used on the internet — ______ talks. 💻" },
-            { kind: "mcq", mark: 0.5, passage: CLOZE,
-              q: "Gap (20): “This technology allows people to ________ emotions and reactions.”", options: ["expressing", "expressed", "expresses", "express"], answer: 3,
-              hint: "After “allows people TO” we use the base verb: to ______. 🗣️" }
-          ]
+            {
+                        "kind": "mcq",
+                        "q": "Gap (1): Have you ever ______ to the National Museum?",
+                        "options": [
+                                    "been",
+                                    "being"
+                        ],
+                        "answer": 0,
+                        "hint": "“Have you ever ___?” — present perfect: have + past participle.",
+                        "passage": GRM_TEXT_SAH,
+                        "part": "Grammar · Items 1–5",
+                        "partText": "✏️ <b>Grammar:</b> Read the dialogue. For each gap (1–5), choose the correct option. The full dialogue stays on the screen — find your gap number in it! Each item is worth 1 mark."
+            },
+            {
+                        "kind": "mcq",
+                        "q": "Gap (2): The guide ______ very friendly.",
+                        "options": [
+                                    "was",
+                                    "were"
+                        ],
+                        "answer": 0,
+                        "hint": "“The guide” is one person, and Ali went last year (past).",
+                        "passage": GRM_TEXT_SAH
+            },
+            {
+                        "kind": "mcq",
+                        "q": "Gap (3): We ______ arrive at school by seven o’clock.",
+                        "options": [
+                                    "must",
+                                    "must to"
+                        ],
+                        "answer": 0,
+                        "hint": "“Must” is followed directly by the base verb.",
+                        "passage": GRM_TEXT_SAH
+            },
+            {
+                        "kind": "mcq",
+                        "q": "Gap (4): The bus ______ leaves first will carry our class.",
+                        "options": [
+                                    "which",
+                                    "who"
+                        ],
+                        "answer": 0,
+                        "hint": "We use “which” for things (the bus), “who” for people.",
+                        "passage": GRM_TEXT_SAH
+            },
+            {
+                        "kind": "mcq",
+                        "q": "Gap (5): If we arrive early, we ______ see the new exhibition.",
+                        "options": [
+                                    "will",
+                                    "would"
+                        ],
+                        "answer": 0,
+                        "hint": "First conditional: If + present, will + verb.",
+                        "passage": GRM_TEXT_SAH
+            },
+            {
+                        "kind": "mcq",
+                        "q": "Gap (6): It nearly became ______ in the wild.",
+                        "options": [
+                                    "extinct",
+                                    "common",
+                                    "famous"
+                        ],
+                        "answer": 0,
+                        "hint": "Hunting reduced its numbers — it nearly disappeared completely.",
+                        "passage": VCB_TEXT_SAH,
+                        "part": "Vocabulary · Items 6–10",
+                        "partText": "✏️ <b>Vocabulary:</b> Read the text. For each gap (6–10), choose the correct option. The full text stays on the screen — find your gap number in it! Each item is worth 1 mark."
+            },
+            {
+                        "kind": "mcq",
+                        "q": "Gap (7): Oman created a protected ______ where oryx could live safely.",
+                        "options": [
+                                    "reserve",
+                                    "market",
+                                    "harbour"
+                        ],
+                        "answer": 0,
+                        "hint": "A protected area for animals is a reserve.",
+                        "passage": VCB_TEXT_SAH
+            },
+            {
+                        "kind": "mcq",
+                        "q": "Gap (8): …enough food and water during dry ______.",
+                        "options": [
+                                    "seasons",
+                                    "lessons",
+                                    "journeys"
+                        ],
+                        "answer": 0,
+                        "hint": "Dry periods of the year are seasons.",
+                        "passage": VCB_TEXT_SAH
+            },
+            {
+                        "kind": "mcq",
+                        "q": "Gap (9): Their numbers are slowly ______.",
+                        "options": [
+                                    "increasing",
+                                    "falling",
+                                    "hiding"
+                        ],
+                        "answer": 0,
+                        "hint": "The protection is working, so numbers go up.",
+                        "passage": VCB_TEXT_SAH
+            },
+            {
+                        "kind": "mcq",
+                        "q": "Gap (10): …how a country can ______ an animal that was almost lost.",
+                        "options": [
+                                    "save",
+                                    "hunt",
+                                    "sell"
+                        ],
+                        "answer": 0,
+                        "hint": "The opposite of losing the animal forever.",
+                        "passage": VCB_TEXT_SAH
+            }
+]
         },
         {
           id: "reading", name: "Reading Room", skill: "Reading", emoji: "📖", marks: 20, keys: 2,
