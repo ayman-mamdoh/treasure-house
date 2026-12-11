@@ -376,6 +376,22 @@ textarea.write-box{width:100%;min-height:190px;resize:vertical;border:2px solid 
   *,*:before,*:after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
   #dust{display:none}
 }
+
+/* SAH repair additions: picture options, short answers, spelling */
+.popts{display:flex;gap:10px;flex-wrap:wrap}
+.pic-opt{flex:1 1 0;min-width:92px;flex-direction:column;align-items:center;gap:7px;background:#fffdf6;border:2px solid #e3d5b5;border-radius:12px;padding:10px 6px 9px}
+.pic-opt .pic-frame{position:relative;display:block;width:100%}
+.pic-opt svg.pic-icon{width:72px;height:72px;display:block;margin:0 auto}
+.pic-opt .pic-num{position:absolute;top:-4px;left:0;font-weight:700;font-size:14px;color:#a8741a;background:#f3e9cd;border:1.5px solid #cbbd97;border-radius:50%;width:23px;height:23px;display:flex;align-items:center;justify-content:center}
+.pic-opt.locked{pointer-events:none}
+.short-input{width:100%;min-height:48px;border:2px solid #cbbd97;border-radius:9px;padding:10px 13px;font-size:16px;font-weight:700;color:var(--ink);background:#fffdf6;box-sizing:border-box}
+.short-input:focus{outline:3px solid #57b7d6;outline-offset:1px}
+.short-input.locked-ok{border-color:var(--green-dark);background:#e9f7ec;color:#2c7a40}
+.part-head{font-weight:900;margin:14px 0 4px;color:#7a5a12}
+.spell-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.spell-cell{background:#fffdf6;border:2px solid #e3d5b5;border-radius:12px;padding:10px;text-align:center}
+.spell-cell img{max-width:100%;height:110px;object-fit:contain}
+.letter-spaces{font-family:monospace;font-size:20px;letter-spacing:6px;color:#a8741a;margin:6px 0}
 </style>
 </head>
 <body>
@@ -413,7 +429,7 @@ textarea.write-box{width:100%;min-height:190px;resize:vertical;border:2px solid 
       <p>The door is locked with <b>8 locks</b>. Each lock is one part of your exam.
          Finish a part, tap <b>Exit the Room</b>, and its lock springs open.
          Open all 8 locks to escape!</p>
-      <span class="exam-tag">Grade 6 · English Final Exam · Semester One · 2024/2025 · 40 marks</span>
+      <span class="exam-tag">Grade 6 · English Final Exam · Semester One · SAH September 2026 format · 40 marks</span>
     </div>
 
     <div class="hero-row">
@@ -533,12 +549,12 @@ textarea.write-box{width:100%;min-height:190px;resize:vertical;border:2px solid 
   </section>
 
   <p class="foot-note">The real Grade 6 English final exam — Semester One, 2024/2025 (First Session, Morning).<br>
-  Questions and pictures are taken from the official test paper.</p>
+  Questions and pictures are taken from the official test paper; Vocabulary follows the SAH September 2026 spelling format (write the word under each picture).</p>
 </div>
 
 <script>
 /* ================= EXAM DATA — Grade 6, Semester One 2024/2025, Morning session.
-   Questions, pictures and answers verified against the official paper + marking guide.
+   Questions, pictures and answers verified against the official paper + marking guide. Vocabulary repaired 2026-12-11 to the SAH September 2026 spelling-production format (write the word under each picture).
    Structure follows the Student Assessment Handbook specs (Sept 2026), Grade 6 Sem. 1:
    Listening 5+5 · Vocabulary 5 · Grammar 5 · Reading 5+5 · Writing 5+5 = 40 marks. */
 const IMG = {
@@ -566,13 +582,17 @@ const SECTIONS = [
      {n:10,q:'Ali and Sara plan to ……………………… together.', opts:['go swimming','play football','read books'], ans:1}
    ],
    hint:'💡 Sara loves reading books — mystery books! And listen carefully for how many times a week Ali plays football.' },
- { id:'voc', chip:'VOCAB', name:'Vocabulary', sub:'Items 1–5', marks:5, type:'grid', once:true,
+ { id:'voc', chip:'VOCAB', name:'Vocabulary', sub:'Items 1–5', marks:5, type:'spell',
    title:'VOCABULARY (Items 1–5)',
-   instr:'Under each picture, write the correct word, as in the example. (In this room: shade in the bubble under the correct word for each picture.)',
-   cols:['puzzle','tower','website','wall','karate','laptop'],
-   rows:[1,2,3,4,5].map(n=>({label:'Picture '+n, img:IMG.voc[n], alt:'Vocabulary picture '+n})),
-   ans:['puzzle','tower','website','wall','karate'],
-   hint:'💡 Picture 2 is a very famous tall tower. Picture 5 is a sport from Japan. One word is NOT used!' },
+   instr:'Under each picture, write the correct word. Use the letter spaces to help you spell each word.',
+   items:[
+     {n:1, img:IMG.voc[1], alt:'Vocabulary picture 1', ansWord:'puzzle', accept:['puzzle']},
+     {n:2, img:IMG.voc[2], alt:'Vocabulary picture 2', ansWord:'tower', accept:['tower']},
+     {n:3, img:IMG.voc[3], alt:'Vocabulary picture 3', ansWord:'website', accept:['website','web site']},
+     {n:4, img:IMG.voc[4], alt:'Vocabulary picture 4', ansWord:'wall', accept:['wall']},
+     {n:5, img:IMG.voc[5], alt:'Vocabulary picture 5', ansWord:'karate', accept:['karate']}
+   ],
+   hint:'💡 Picture 2 is a very famous tall tower (5 letters). Picture 5 is a sport from Japan (6 letters). Count the letter spaces before you write!' },
  { id:'grm', chip:'GRAMMAR', name:'Grammar', sub:'Items 6–10', marks:5, type:'mcq',
    title:'GRAMMAR (Items 6–10)',
    instr:'For each item, shade in the bubble next to the correct option.',
@@ -650,7 +670,7 @@ const CODE = '2026';
 
 /* ================= STATE ================= */
 const S = {};
-SECTIONS.forEach(s=>{ S[s.id]={ ans:{}, result:null, helps:{fifty:false,hint:false,sc:false},
+SECTIONS.forEach(s=>{ S[s.id]={ ans:{}, texts:{}, result:null, helps:{fifty:false,hint:false,sc:false},
   elim:new Set(), locked:new Set(), retry:new Set(), selfMark:null, words:0 }; });
 let armedFifty = null;      // section id with 50:50 armed
 let newLocks = new Set();   // locks opened since last map view (for cheer/pop)
@@ -748,14 +768,49 @@ function writingHTML(sec){
     +'</div></div>';
   return h;
 }
+
+/* ===== SAH repair: short-answer / picture / spelling helpers ===== */
+function normAnswer(s){ return String(s||'').toLowerCase().replace(/[.?!,;:'’"“”]/g,'').replace(/\s+/g,' ').trim(); }
+function shortOk(it, raw){ if(!raw || !String(raw).trim()) return false; const n=normAnswer(raw); return (it.accept||[]).some(a=>normAnswer(a)===n); }
+function itemOk(sec, it, i){ const st=S[sec.id]; if(it.kind==='sa'||sec.type==='short'||sec.type==='spell') return shortOk(it, st.texts[i]); return st.ans[i]===it.ans; }
+function mixedHTML(sec){
+  let h='';
+  if(sec.passageTitle) h+='<p class="passage-title">'+sec.passageTitle+'</p>';
+  if(sec.paras) h+='<div class="passage">'+sec.paras.map(p=>'<p>'+p+'</p>').join('')+'</div>';
+  else if(sec.passage) h+='<p class="passage">'+sec.passage+'</p>';
+  let idx=-1;
+  sec.items.forEach(it=>{
+    if(it.head){ h+='<div class="part-head">'+it.head+'</div>'; return; }
+    idx++;
+    h+='<div class="qitem" data-row="'+idx+'"><p class="qtext"><span class="qnum">'+it.n+'.</span>'+it.q+'</p>';
+    if(it.kind==='sa'||sec.type==='short'){
+      h+='<input class="short-input" type="text" data-short="'+sec.id+'" data-i="'+idx+'" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Write your short answer here…" aria-label="Answer '+it.n+'">';
+    } else if(it.pics){
+      h+='<div class="popts">'+it.pics.map((p,oi)=>'<button class="opt pic-opt" data-kind="opt" data-sec="'+sec.id+'" data-i="'+idx+'" data-o="'+oi+'" aria-label="Item '+it.n+' picture '+(oi+1)+': '+p.label+'"><span class="pic-frame">'+p.svg+'<span class="pic-num">'+(oi+1)+'</span></span><span class="bubble"></span></button>').join('')+'</div>';
+    } else {
+      h+='<div class="opts">'+it.opts.map((o,oi)=>'<button class="opt" data-kind="opt" data-sec="'+sec.id+'" data-i="'+idx+'" data-o="'+oi+'" aria-label="Item '+it.n+': '+o+'"><span class="bubble"></span>'+o+'</button>').join('')+'</div>';
+    }
+    h+='</div>';
+  });
+  return h;
+}
+function spellHTML(sec){
+  return '<div class="spell-grid">'+sec.items.map((it,ii)=>
+    '<div class="spell-cell qitem" data-row="'+ii+'"><p class="qtext"><span class="qnum">'+it.n+'.</span></p>'
+    +'<img src="'+it.img+'" alt="'+it.alt+'">'
+    +'<div class="letter-spaces" aria-hidden="true">'+'_ '.repeat(it.ansWord.length).trim()+'</div>'
+    +'<input class="short-input" type="text" data-short="'+sec.id+'" data-i="'+ii+'" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="'+(it.ansWord.length+2)+'" placeholder="Write the word" aria-label="Write the word for picture '+it.n+' ('+it.ansWord.length+' letters)"></div>'
+  ).join('')+'</div>';
+}
+
 function buildSections(){
   $('#section-host').innerHTML = SECTIONS.map(sec=>{
-    const body = (sec.type==='grid'||sec.type==='gridstack') ? gridHTML(sec) : sec.type==='mcq' ? mcqHTML(sec) : writingHTML(sec);
+    const body = (sec.type==='grid'||sec.type==='gridstack') ? gridHTML(sec) : sec.type==='spell' ? spellHTML(sec) : (sec.type==='mixed'||sec.type==='short'||sec.type==='pics') ? mixedHTML(sec) : sec.type==='mcq' ? mcqHTML(sec) : writingHTML(sec);
     return '<section class="screen" id="screen-'+sec.id+'">'
     +'<div class="sec-head"><button class="back-btn" data-kind="back">← Door</button><h2>'+sec.name+'</h2>'
     +'<span class="sec-marks">'+sec.marks+' marks</span></div>'
     +'<div class="helps">'
-    +'<button class="help-btn" data-kind="help" data-help="fifty" data-sec="'+sec.id+'" '+(sec.type==='writing'?'disabled title="No options to remove in writing"':'')+'>✂️ 50 : 50<small>remove wrong options · once</small></button>'
+    +'<button class="help-btn" data-kind="help" data-help="fifty" data-sec="'+sec.id+'" '+((sec.type==='writing'||sec.type==='short'||sec.type==='spell')?'disabled title="No options to remove here"':'')+'>✂️ 50 : 50<small>remove wrong options · once</small></button>'
     +'<button class="help-btn" data-kind="help" data-help="hint" data-sec="'+sec.id+'">💡 Hint<small>one clue · once</small></button>'
     +'<button class="help-btn" data-kind="help" data-help="sc" data-sec="'+sec.id+'" disabled>🔁 2nd Chance<small>after Exit, if any wrong</small></button>'
     +'</div>'
@@ -791,10 +846,11 @@ function refreshSection(id){
   root.querySelectorAll('tr[data-row], .qitem[data-row], .tcard[data-row]').forEach(row=>{
     row.classList.toggle('retry-row', st.retry.has(+row.dataset.row));
   });
+  root.querySelectorAll('[data-short]').forEach(inp=>{ const i=+inp.dataset.i; const ok=st.locked.has(i); inp.disabled=ok; inp.classList.toggle('locked-ok',ok); if(document.activeElement!==inp && st.texts[i]!==undefined && inp.value!==st.texts[i]) inp.value=st.texts[i]; });
   // helps
   root.querySelectorAll('[data-kind="help"]').forEach(b=>{
     const h=b.dataset.help;
-    if(h==='fifty') b.disabled = st.helps.fifty || sec.type==='writing';
+    if(h==='fifty') b.disabled = st.helps.fifty || sec.type==='writing' || sec.type==='short' || sec.type==='spell';
     if(h==='hint') b.disabled = st.helps.hint;
     if(h==='sc') b.disabled = !(st.result!==null && st.result<sec.marks && !st.helps.sc);
     b.classList.toggle('armed', h==='fifty' && armedFifty===id);
@@ -4481,9 +4537,11 @@ function applyFifty(id, rowIdx){
   if(sec.type==='grid'||sec.type==='gridstack'){
     const wrong=sec.cols.filter(c=>c!==sec.ans[rowIdx] && !st.elim.has('g:'+rowIdx+':'+c));
     shuffle(wrong).slice(0,Math.max(1,Math.floor(wrong.length/2))).forEach(c=>st.elim.add('g:'+rowIdx+':'+c));
-  } else if(sec.type==='mcq'){
-    const it=sec.items[rowIdx];
-    const wrong=it.opts.map((_,o)=>o).filter(o=>o!==it.ans && !st.elim.has('m:'+rowIdx+':'+o));
+  } else if(sec.items){
+    const it=sec.items.filter(x=>!x.head)[rowIdx];
+    if(!it || it.kind==='sa' || sec.type==='short' || sec.type==='spell'){ st.helps.fifty=false; armedFifty=null; refreshSection(id); return; }
+    const opts=it.opts||it.pics;
+    const wrong=opts.map((_,o)=>o).filter(o=>o!==it.ans && !st.elim.has('m:'+rowIdx+':'+o));
     shuffle(wrong).slice(0,Math.max(1,Math.floor(wrong.length/2))).forEach(o=>st.elim.add('m:'+rowIdx+':'+o));
   }
   refreshSection(id);
@@ -4515,6 +4573,7 @@ function markSection(id){
   let score=0;
   if(sec.type==='grid'||sec.type==='gridstack'){ sec.rows.forEach((_,r)=>{ if(st.ans[r]===sec.ans[r]) score++; }); }
   else if(sec.type==='mcq'){ sec.items.forEach((it,i)=>{ if(st.ans[i]===it.ans) score++; }); }
+  else if(sec.type==='mixed'||sec.type==='short'||sec.type==='pics'||sec.type==='spell'){ let idx=-1; sec.items.forEach(it=>{ if(it.head) return; idx++; if(itemOk(sec,it,idx)) score++; }); }
   else if(sec.type==='writing'){ score = st.selfMark===null ? null : st.selfMark; }
   return score;
 }
@@ -4561,6 +4620,9 @@ function secondChance(id){
     sec.rows.forEach((_,r)=>{ if(st.ans[r]===sec.ans[r]) st.locked.add(r); else { delete st.ans[r]; st.retry.add(r); } });
   } else if(sec.type==='mcq'){
     sec.items.forEach((it,i)=>{ if(st.ans[i]===it.ans) st.locked.add(i); else { delete st.ans[i]; st.retry.add(i); } });
+  } else if(sec.type==='mixed'||sec.type==='short'||sec.type==='pics'||sec.type==='spell'){
+    let idx=-1; sec.items.forEach(it=>{ if(it.head) return; idx++; if(itemOk(sec,it,idx)) st.locked.add(idx); else { delete st.ans[idx]; delete st.texts[idx]; st.retry.add(idx); } });
+    document.querySelectorAll('#screen-'+id+' [data-short]').forEach(inp=>{ if(!st.locked.has(+inp.dataset.i)) inp.value=''; });
   } else {
     hideBanner(id); refreshSection(id);
     const rbw=$('#rb-'+id);
@@ -4603,6 +4665,13 @@ function buildFinal(){
         const q=it.q.length>64?it.q.slice(0,64)+'…':it.q;
         return '<div class="rev-item"><span class="mark">'+(ok?'✅':'❌')+'</span><span>'+it.n+'. '+q+'<br>You: <b class="'+(ok?'correct':'yours-wrong')+'">'+(you===undefined?'—':it.opts[you])+'</b> · Correct: <span class="correct">'+it.opts[it.ans]+'</span></span></div>';
       }).join('');
+    } else if(sec.type==='mixed'||sec.type==='short'||sec.type==='pics'||sec.type==='spell'){
+      let idx=-1; items=sec.items.filter(it=>!it.head).map(it=>{ idx++; const ok=itemOk(sec,it,idx); const q=(it.q||('Picture '+it.n)); const qq=q.length>64?q.slice(0,64)+'…':q;
+        let you, corr;
+        if(it.kind==='sa'||sec.type==='short'||sec.type==='spell'){ you=st.texts[idx]||'—'; corr=it.show||it.ansWord||(it.accept&&it.accept[0])||''; }
+        else if(it.pics){ you=st.ans[idx]===undefined?'—':it.pics[st.ans[idx]].label; corr=it.pics[it.ans].label; }
+        else { you=st.ans[idx]===undefined?'—':it.opts[st.ans[idx]]; corr=it.opts[it.ans]; }
+        return '<div class="rev-item"><span class="mark">'+(ok?'✅':'❌')+'</span><span>'+it.n+'. '+qq+'<br>You: <b class="'+(ok?'correct':'yours-wrong')+'">'+you+'</b> · Correct: <span class="correct">'+corr+'</span></span></div>'; }).join('');
     } else {
       items='<div class="rev-item"><span class="mark">✏️</span><span>You wrote <b>'+st.words+' words</b> and gave your writing a mark of <b>'+(st.selfMark===null?'—':st.selfMark)+' / 5</b> using the official marking guide.</span></div>';
     }
@@ -4650,6 +4719,7 @@ document.addEventListener('click', e=>{
   }
 });
 document.addEventListener('input', e=>{
+  const si=e.target.closest('[data-short]'); if(si){ S[si.dataset.short].texts[+si.dataset.i]=si.value; hideBanner(si.dataset.short); return; }
   const ta=e.target.closest('[data-write]'); if(!ta) return;
   const id=ta.dataset.write, st=S[id];
   const words=ta.value.trim()? ta.value.trim().split(/\s+/).length : 0;

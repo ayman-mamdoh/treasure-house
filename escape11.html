@@ -352,7 +352,7 @@ textarea.write-box{width:100%;min-height:190px;resize:vertical;border:2px solid 
          set out in the <b>new September 2026 assessment specs</b>.
          Finish a section, tap <b>Exit the Room</b>, and its lock springs open.
          Open all 9 locks to escape!</p>
-      <span class="exam-tag">Grade 11 · English ‘Core’ · Final Exam · Semester One · 2024/2025 · 60 marks · 2½ hours</span>
+      <span class="exam-tag">Grade 11 · English ‘Core’ · Final Exam · Semester One · SAH September 2026 format · 60 marks · 2½ hours</span>
     </div>
 
     <div class="hero-row">
@@ -444,30 +444,17 @@ textarea.write-box{width:100%;min-height:190px;resize:vertical;border:2px solid 
     <button class="again-btn" id="again-btn" onclick="backToDoor()">↺ Back to the Door</button>
   </section>
 
-  <p class="foot-note">Questions are from the official Grade 11 ‘Core’ English paper — Semester One, 2024/2025 (First Session).<br>
+  <p class="foot-note">Based on the official Grade 11 ‘Core’ English paper — Semester One, 2024/2025 (First Session).<br>
+  Grammar (dialogue, 5 gaps × 2 options) and Vocabulary (text, 5 gaps × 3 options) were rebuilt with original content to the SAH September 2026 format on 2026-12-11; there is no combined cloze.<br>
   Sections and marks follow the Student Assessment Handbook (September 2026): Listening 7 + 8 · Grammar 5 · Vocabulary 5 · Reading 5 + 7 + 8 · Writing 5 + 10.<br>
   The listening recordings were produced for this game, following the paper’s questions and official marking guide.</p>
 </div>
 
 <script>
-/* ================= EXAM DATA — Grade 11 'Core', Semester One 2024/2025, First Session.
-   Every question and answer is taken from the official paper + its marking guide.
-   The paper's combined GRAMMAR/VOCABULARY cloze (Items 11–20) is split by type,
-   exactly as the September 2026 specs separate the two sections:
-   grammar gaps (11, 12, 14, 16, 20) → Grammar room · vocabulary gaps (13, 15, 17, 18, 19) → Vocabulary room. */
-const CLOZE = [
-  'A police report mentioned that the fifteen-year-old boy ', {g:11},
-  ' ran away from school last week was ', {g:12},
-  ' family problems and poor academic progress. His ', {g:13},
-  ' were very low in all subjects and he ', {g:14},
-  ' to keep up with his homework. He was ', {g:15},
-  ' to tell his parents, thinking they would call ', {g:16},
-  ' lazy. The school teacher ', {g:17},
-  ' the big change in the boy\u2019s habits. He thought that this boy was going through peer ', {g:18},
-  '. He wasn\u2019t accepted among his peers. He ', {g:19},
-  ' felt lonely. The school teacher called his parents but they ', {g:20},
-  ' show up for the meeting.'
-];
+/* ================= EXAM DATA — Grade 11 'Core', Semester One, SAH September 2026 format.
+   Listening/Reading/Writing from the official 2024/2025 paper + marking guide.
+   Grammar = original dialogue, 5 gaps x 2 options (5 marks); Vocabulary = original
+   text, 5 gaps x 3 options (5 marks), rebuilt 2026-12-11. No combined cloze. */
 const SECTIONS = [
  { id:'l1', chip:'LST 1', name:'Listening 1', sub:'Items 1–7', marks:7, type:'mcq', audio:'l1',
    title:'LISTENING 1 (Items 1–7)',
@@ -498,30 +485,41 @@ const SECTIONS = [
      {kind:'mcq', n:15, q:'Local food in Sulawesi Island is mostly _________.', opts:['vegetables','seafood','meat'], ans:2}
    ],
    hint:'💡 The Part One answers come in order: a country, an activity, a number, and a year. For item 15 — an island, but listen carefully to what people mostly eat!' },
- { id:'grm', chip:'GRM', name:'Grammar', sub:'Cloze gaps 11, 12, 14, 16, 20', marks:5, type:'cloze',
-   title:'GRAMMAR — Cloze Text (Grammar gaps)',
-   instr:'Read the text. In this room, complete the GRAMMAR gaps: (11), (12), (14), (16) and (20). For each gap, shade in the bubble next to the correct option. The other gaps are completed in the Vocabulary room.',
-   passage:CLOZE, own:[11,12,14,16,20],
+ { id:'grm', chip:'GRM', name:'Grammar', sub:'Items 1–5 · Dialogue', marks:5, type:'cloze',
+   title:'GRAMMAR (Items 1–5)',
+   instr:'Read the dialogue. For each gap, shade in the bubble next to the correct option.',
+   passage:['<b>Speaker A:</b> Have you finished the science project that we ', {g:1},
+     ' yesterday?<br><b>Speaker B:</b> Not yet. I have been working on it ', {g:2},
+     ' morning, but the chart is still not ready.<br><b>Speaker A:</b> If you send me the numbers tonight, I ', {g:3},
+     ' draw the chart for you.<br><b>Speaker B:</b> Thank you. Working together is much easier ', {g:4},
+     ' doing everything alone, ', {g:5}, ' it?'],
+   own:[1,2,3,4,5],
    items:[
-     {n:11, q:'Gap (11)', opts:['who','which','where','how'], ans:0},
-     {n:12, q:'Gap (12)', opts:['have','had','having','has'], ans:2},
-     {n:14, q:'Gap (14)', opts:['tried','tries','try','trying'], ans:0},
-     {n:16, q:'Gap (16)', opts:['its','him','his','it'], ans:1},
-     {n:20, q:'Gap (20)', opts:['wasn\u2019t','hadn\u2019t','weren\u2019t','didn\u2019t'], ans:3}
+     {n:1, q:'(1) …the science project that we ____________ yesterday?', opts:['started','start'], ans:0},
+     {n:2, q:'(2) I have been working on it ____________ morning…', opts:['for','since'], ans:1},
+     {n:3, q:'(3) If you send me the numbers tonight, I ____________ draw the chart for you.', opts:['will','would'], ans:0},
+     {n:4, q:'(4) Working together is much easier ____________ doing everything alone…', opts:['then','than'], ans:1},
+     {n:5, q:'(5) …doing everything alone, ____________ it?', opts:['isn\u2019t','doesn\u2019t'], ans:0}
    ],
-   hint:'💡 These gaps need grammar words, not meanings: think about relative pronouns (who/which), verb forms (-ing, past tense) and pronouns (him/his/it).' },
- { id:'vcb', chip:'VCB', name:'Vocabulary', sub:'Cloze gaps 13, 15, 17, 18, 19', marks:5, type:'cloze',
-   title:'VOCABULARY — Cloze Text (Vocabulary gaps)',
-   instr:'Read the text. In this room, complete the VOCABULARY gaps: (13), (15), (17), (18) and (19). For each gap, shade in the bubble next to the correct option. The other gaps are completed in the Grammar room.',
-   passage:CLOZE, own:[13,15,17,18,19],
+   hint:'💡 Gap 1 happened yesterday (past). Gap 2 needs the word used with a starting time — “since morning”. Gap 4 compares two things: “easier ___”.' },
+ { id:'vcb', chip:'VCB', name:'Vocabulary', sub:'Items 6–10 · Text', marks:5, type:'cloze',
+   title:'VOCABULARY (Items 6–10)',
+   instr:'Read the text. For each gap, shade in the bubble next to the correct option.',
+   passage:['Healthy forests are ', {g:6},
+     ' for life on Earth. Trees clean the air, protect the soil from heavy rain and ', {g:7},
+     ' a safe home for thousands of different animals and plants. When people cut down too many trees, the land becomes dry and many ', {g:8},
+     ' lose their natural ', {g:9},
+     '. Planting new trees is therefore an important step, but we must also ', {g:10},
+     ' the ancient forests that already exist around the world today.'],
+   own:[6,7,8,9,10],
    items:[
-     {n:13, q:'Gap (13)', opts:['classes','grades','behaviours','plans'], ans:1},
-     {n:15, q:'Gap (15)', opts:['bored','excited','amused','scared'], ans:3},
-     {n:17, q:'Gap (17)', opts:['closed','helped','noticed','decided'], ans:2},
-     {n:18, q:'Gap (18)', opts:['pleasure','pressure','freedom','wisdom'], ans:1},
-     {n:19, q:'Gap (19)', opts:['accidently','systematically','definitely','confidently'], ans:2}
+     {n:6, q:'(6) Healthy forests are ____________ for life on Earth.', opts:['essential','ordinary','invisible'], ans:0},
+     {n:7, q:'(7) Trees … ____________ a safe home for thousands of animals…', opts:['prevent','provide','promise'], ans:1},
+     {n:8, q:'(8) …many ____________ lose their natural habitat.', opts:['species','seasons','surfaces'], ans:0},
+     {n:9, q:'(9) …lose their natural ____________.', opts:['habit','harbour','habitat'], ans:2},
+     {n:10, q:'(10) …we must also ____________ the ancient forests…', opts:['protect','produce','predict'], ans:0}
    ],
-   hint:'💡 These gaps need meaning words: read the whole sentence each time and ask — which word makes sense here? Think of school marks, feelings, and \u201Cpeer ________\u201D.' },
+   hint:'💡 Read for meaning: forests are ESSENTIAL, trees PROVIDE a home, and animals lose their natural HABITAT — not their “habit”!' },
  { id:'r1', chip:'RDG 1', name:'Reading 1', sub:'Items 1–5 · True or False', marks:5, type:'mcq',
    title:'READING 1 (Items 1–5)',
    instr:'Read the texts. Are the statements which follow each text True or False? For each item, shade in the bubble under the correct option.',

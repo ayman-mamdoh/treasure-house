@@ -370,7 +370,7 @@ textarea.write-box{width:100%;min-height:230px;resize:vertical;border:2px solid 
 
   <!-- lock strip -->
   <div class="lock-strip">
-    <div class="ls-title"><b>🔐 ESCAPE ROOM</b><span id="ls-progress">0 / 10 locks open</span></div>
+    <div class="ls-title"><b>🔐 ESCAPE ROOM</b><span id="ls-progress">0 / 9 locks open</span></div>
     <div class="locks-row" id="locks-row"></div>
   </div>
 
@@ -393,10 +393,10 @@ textarea.write-box{width:100%;min-height:230px;resize:vertical;border:2px solid 
 
     <div class="room-head">
       <h1>The Escape Room</h1>
-      <p>The door is locked with <b>10 locks</b>. Each lock is one part of your exam.
+      <p>The door is locked with <b>9 locks</b>. Each lock is one part of your exam.
          Finish a part, tap <b>Exit the Room</b>, and its lock springs open.
-         Open all 10 locks to escape!</p>
-      <span class="exam-tag">Grade 12 · English Diploma (Core) · Semester One · 2025/2026 · Second Session · 70 marks</span>
+         Open all 9 locks to escape!</p>
+      <span class="exam-tag">Grade 12 · English Diploma (Core) · Semester One · SAH September 2026 format · 70 marks</span>
     </div>
 
     <div class="hero-row">
@@ -515,15 +515,16 @@ textarea.write-box{width:100%;min-height:230px;resize:vertical;border:2px solid 
     <button class="again-btn" id="again-btn">↺ Back to the Door</button>
   </section>
 
-  <p class="foot-note">The real Grade 12 English Diploma exam (Core) — Semester One, 2025/2026, Second Session.<br>
-  Questions are taken from the official test paper and marked with the official marking guide.<br>
+  <p class="foot-note">Grade 12 English Diploma (Core) — Semester One, in the SAH September 2026 format (70 marks).<br>
+  Listening, Reading and Writing follow the official 2025/2026 Second Session paper and marking guide; Grammar (dialogue) and Vocabulary (text) were rebuilt with original content to the SAH detailed table on 2026-12-11 — no combined cloze and no half marks.<br>
   The listening recordings are spoken practice versions of the exam recordings.</p>
 </div>
 
 <script>
-/* ================= EXAM DATA — Grade 12 English Diploma 'Core', Semester One 2025/2026, SECOND SESSION.
-   Questions taken from the official paper; every key verified against the shaded bubbles
-   and printed answers of the official marking guide (total: 70 marks). */
+/* ================= EXAM DATA — Grade 12 English Diploma 'Core', Semester One, SAH September 2026 format (70 marks).
+   Listening/Reading/Writing from the official 2025/2026 Second Session paper + marking guide.
+   Language rebuilt 2026-12-11 to the SAH detailed table: Grammar dialogue 5 gaps x 2 options
+   (5 marks) then Vocabulary text 5 gaps x 3 options (5 marks). No combined cloze, no half marks. */
 const SECTIONS = [
  { id:'l1', chip:'LISTEN 1', name:'Listening 1', sub:'Items 1–7', marks:7, type:'exam', audio:'l1',
    title:'LISTENING 1 (Items 1–7)',
@@ -554,88 +555,77 @@ const SECTIONS = [
      {n:15, q:'Ramasethu is a _________________ about Sreedharan’s life.', opts:['film','magazine','book'], ans:0}
    ],
    hint:'💡 Part One answers are very short: a special name, a school subject, a number of years, and one thing the railway needed MANY of. For item 12, listen for “most serious problem”!' },
- { id:'voc', chip:'VOCAB', name:'Vocabulary', sub:'Items 16–20', marks:2.5, type:'exam',
-   title:'VOCABULARY (Items 16–20)',
-   instr:'For each item, shade in the bubble ( ○ ) next to the correct option.',
+ { id:'grm', chip:'GRAMMAR', name:'Grammar', sub:'Items 16–20', marks:5, type:'exam',
+   title:'GRAMMAR (Items 16–20)',
+   instr:'Read the dialogue. For each gap, shade in the bubble ( ○ ) next to the correct option.',
+   passage:'Speaker A: Look! (16) __________ blue jackets near the door are on sale today.\nSpeaker B: They look nice, but I (17) __________ a jacket last week, so I do not need another.\nSpeaker A: You (18) __________ buy one for your brother. His birthday is on Friday, isn\u2019t it?\nSpeaker B: Yes. If the price is low enough, I (19) __________ take the medium size for him.\nSpeaker A: Good idea. He has wanted a blue jacket (20) __________ winter.',
    items:[
-     {n:16, q:'Oman plans to __________ the use of renewable energy for transport.', opts:['reply','win','promote','inform'], ans:2},
-     {n:17, q:'Smart __________ always compare prices before buying online.', opts:['consumers','inventors','sellers','coordinators'], ans:0},
-     {n:18, q:'The bread was so dry and hard that it was almost __________.', opts:['delicious','inedible','fragrant','smooth'], ans:1},
-     {n:19, q:'Al Maghsail Beach is a favourite tourist __________ in Dhofar.', opts:['career','building','foundation','attraction'], ans:3},
-     {n:20, q:'Children in Australia have __________ been banned from using social media.', opts:['noisily','happily','differently','recently'], ans:3}
+     {n:16, q:'(16) __________ blue jackets near the door are on sale today.', opts:['This','Those'], ans:1},
+     {n:17, q:'(17) …but I __________ a jacket last week…', opts:['buy','bought'], ans:1},
+     {n:18, q:'(18) You __________ buy one for your brother.', opts:['could','can to'], ans:0},
+     {n:19, q:'(19) If the price is low enough, I __________ take the medium size for him.', opts:['will','would have'], ans:0},
+     {n:20, q:'(20) He has wanted a blue jacket __________ winter.', opts:['for','since'], ans:1}
    ],
-   hint:'💡 Item 18: bread that is dry, hard and impossible to eat is NOT “delicious”. Item 20 talks about a new ban — which word means “not long ago”?' },
- { id:'grm', chip:'GRAMMAR', name:'Grammar', sub:'Items 21–25', marks:2.5, type:'exam',
-   title:'GRAMMAR (Items 21–25)',
-   instr:'For each item, shade in the bubble ( ○ ) next to the correct option.',
-   passage:'Speaker A: Look, the shop has a big sale. (21) __________ brown shoes in the corner are half price.\nSpeaker B: That’s great! But are you sure they’ll (22) __________ you?\nSpeaker A: I hope so. I came here yesterday and one of the staff told me they could (23) __________ me any size I wanted.\nSpeaker B: OK! Let’s hurry. We’ve to meet my cousin (24) __________ 5 o’clock near the food court.\nSpeaker A: Don’t worry. I (25) __________ her a WhatsApp message two hours ago. She’ll be waiting for us.\nSpeaker B: That’s fine.',
+   hint:'💡 Item 17 happened “last week” (past). Item 20 needs the word used with a starting point in time — “since winter”. Item 16: jackets is plural and near the door, not in your hand!' },
+ { id:'voc', chip:'VOCAB', name:'Vocabulary', sub:'Items 21–25', marks:5, type:'exam',
+   title:'VOCABULARY (Items 21–25)',
+   instr:'Read the text. For each gap, shade in the bubble ( ○ ) next to the correct option.',
+   passage:'Tourism brings important (21) __________ to many countries around the world. Visitors spend money in hotels, restaurants and local shops, which creates jobs and (22) __________ small family businesses in towns and villages. However, popular destinations can become very (23) __________ during the busy holiday season, and too many tourists may (24) __________ beaches, mountains and historical sites. For this reason, governments should encourage (25) __________ travel that respects local culture, protects nature and leaves beautiful places clean for future generations to enjoy every year.',
    items:[
-     {n:21, q:'(21) __________ brown shoes in the corner are half price.', opts:['This','Those'], ans:1},
-     {n:22, q:'(22) …are you sure they’ll __________ you?', opts:['fit','fits'], ans:0},
-     {n:23, q:'(23) …one of the staff told me they could __________ me any size I wanted.', opts:['bring','brought'], ans:0},
-     {n:24, q:'(24) We’ve to meet my cousin __________ 5 o’clock near the food court.', opts:['in','at'], ans:1},
-     {n:25, q:'(25) I __________ her a WhatsApp message two hours ago.', opts:['send','sent'], ans:1}
+     {n:21, q:'(21) Tourism brings important __________ to many countries…', opts:['benefits','problems','borders'], ans:0},
+     {n:22, q:'(22) …which creates jobs and __________ small family businesses…', opts:['supports','supplies','supposes'], ans:0},
+     {n:23, q:'(23) …popular destinations can become very __________ during the busy holiday season…', opts:['crowded','quiet','empty'], ans:0},
+     {n:24, q:'(24) …too many tourists may __________ beaches, mountains and historical sites.', opts:['decorate','damage','discover'], ans:1},
+     {n:25, q:'(25) …governments should encourage __________ travel that respects local culture…', opts:['responsible','expensive','frequent'], ans:0}
    ],
-   hint:'💡 Item 24: we say “at” with clock times — at 5 o’clock. Item 25 happened “two hours ago” — that is the past! Item 23 comes after “could”, so use the base verb.' },
- { id:'gv', chip:'GRAM/VOC', name:'Grammar / Vocabulary', sub:'Items 26–30', marks:5, type:'exam',
-   title:'GRAMMAR / VOCABULARY (Items 26–30)',
-   instr:'For each item, shade in the bubble ( ○ ) next to the correct option.',
-   passage:'Today, Japan is one of the biggest exporting countries in the world, and its goods are (26) __________ everywhere. Companies such as Toshiba, Toyota and Sony have been producing many different goods (27) __________ the 1950s. Many Omanis prefer Japanese cars and electronics even though they are (28) __________ expensive than similar items from other countries. Generally, these (29) __________ are transported by ships. Japanese people work for (30) __________ hours and take very few holidays.',
-   items:[
-     {n:26, q:'…its goods are __________ everywhere.', opts:['sell','sells','sold','selling'], ans:2},
-     {n:27, q:'…producing many different goods __________ the 1950s.', opts:['since','for','of','on'], ans:0},
-     {n:28, q:'…even though they are __________ expensive than similar items…', opts:['more','less','most','least'], ans:0},
-     {n:29, q:'Generally, these __________ are transported by ships.', opts:['emotions','challenges','cultures','products'], ans:3},
-     {n:30, q:'Japanese people work for __________ hours and take very few holidays.', opts:['soft','long','hot','wild'], ans:1}
-   ],
-   hint:'💡 Item 26: goods don’t sell themselves — they ARE … (passive!). Item 27: “the 1950s” is a starting point in the past. Item 30: people who take few holidays work … hours.' },
- { id:'r1', chip:'READ 1', name:'Reading 1', sub:'Items 31–37', marks:7, type:'exam',
-   title:'READING 1 (Items 31–37)',
+   hint:'💡 Read for meaning: tourism brings BENEFITS and SUPPORTS small businesses, but crowded places can be DAMAGED — so travel must be RESPONSIBLE.' },
+ { id:'r1', chip:'READ 1', name:'Reading 1', sub:'Items 26–32', marks:7, type:'exam',
+   title:'READING 1 (Items 26–32)',
    instr:'Read the texts. Are the statements which follow each text True or False? For each item, shade in the bubble ( ○ ) under the correct option.',
    items:[
-     {n:31, text:'Although my sister knows that I hate shopping, she asked me to go with her to the Mall of Oman in Muscat. I thought it would be a boring day. However, I had an amazing experience. I went ice skating for two hours.', q:'The writer enjoyed his time at the Mall of Oman.', opts:['True','False'], ans:0},
-     {n:32, text:'In 1969, scientists tried to send the first word over the internet. They chose the word ‘LOGIN.’ Unfortunately, the computer crashed after the first two letters which only said, ‘LO.’ That was all the system managed to send.', q:'The first word sent over the internet was ‘LOGIN’.', opts:['True','False'], ans:1},
-     {n:33, text:'Ahmed wanted to study at a university in New Zealand, but he needed at least band 7 in the IELTS exam. The first time he took the exam, he only got band 6. After studying hard for four weeks, he got the score he needed to go there.', q:'Ahmed did not get the required IELTS score in his first try.', opts:['True','False'], ans:0},
-     {n:34, text:'Yesterday, a school bus crashed into a wall. Some students were injured because they were standing up instead of sitting down and wearing seat belts. Later, the police said the accident happened because the driver was talking on his mobile phone.', q:'Students caused the bus accident.', opts:['True','False'], ans:1},
-     {n:35, text:'Carlos used to arrive late to work in Mexico City because of heavy traffic. He usually took public buses and sometimes he used taxis, but he was still late for work. Then, he bought an e-scooter which always gets him to work on time.', q:'Nowadays, Carlos is never late for work.', opts:['True','False'], ans:0},
-     {n:36, text:'Ayman visited the Philippines with his friends. They stayed for a week. He went scuba diving and surfing. He also visited some islands where he went swimming every day. He did not go hiking with his friends.', q:'Ayman spent all his time doing water activities in the Philippines.', opts:['True','False'], ans:0},
-     {n:37, text:'Dear Ms. Nuha,\nThank you for your inquiry about joining our Indian cooking course. I am sorry we have just completed this course. Our next course will be on Chinese cuisine. Please contact me if you are interested.\nBest regards,\nMr. John Smith\nChef’s Academy Institute', q:'Nuha wants to learn how to cook Chinese food.', opts:['True','False'], ans:1}
+     {n:26, text:'Although my sister knows that I hate shopping, she asked me to go with her to the Mall of Oman in Muscat. I thought it would be a boring day. However, I had an amazing experience. I went ice skating for two hours.', q:'The writer enjoyed his time at the Mall of Oman.', opts:['True','False'], ans:0},
+     {n:27, text:'In 1969, scientists tried to send the first word over the internet. They chose the word ‘LOGIN.’ Unfortunately, the computer crashed after the first two letters which only said, ‘LO.’ That was all the system managed to send.', q:'The first word sent over the internet was ‘LOGIN’.', opts:['True','False'], ans:1},
+     {n:28, text:'Ahmed wanted to study at a university in New Zealand, but he needed at least band 7 in the IELTS exam. The first time he took the exam, he only got band 6. After studying hard for four weeks, he got the score he needed to go there.', q:'Ahmed did not get the required IELTS score in his first try.', opts:['True','False'], ans:0},
+     {n:29, text:'Yesterday, a school bus crashed into a wall. Some students were injured because they were standing up instead of sitting down and wearing seat belts. Later, the police said the accident happened because the driver was talking on his mobile phone.', q:'Students caused the bus accident.', opts:['True','False'], ans:1},
+     {n:30, text:'Carlos used to arrive late to work in Mexico City because of heavy traffic. He usually took public buses and sometimes he used taxis, but he was still late for work. Then, he bought an e-scooter which always gets him to work on time.', q:'Nowadays, Carlos is never late for work.', opts:['True','False'], ans:0},
+     {n:31, text:'Ayman visited the Philippines with his friends. They stayed for a week. He went scuba diving and surfing. He also visited some islands where he went swimming every day. He did not go hiking with his friends.', q:'Ayman spent all his time doing water activities in the Philippines.', opts:['True','False'], ans:0},
+     {n:32, text:'Dear Ms. Nuha,\nThank you for your inquiry about joining our Indian cooking course. I am sorry we have just completed this course. Our next course will be on Chinese cuisine. Please contact me if you are interested.\nBest regards,\nMr. John Smith\nChef’s Academy Institute', q:'Nuha wants to learn how to cook Chinese food.', opts:['True','False'], ans:1}
    ],
-   hint:'💡 Item 32: only “LO” was actually sent — was the whole word “LOGIN” sent? Item 34: WHO does the police blame? Item 37: which course did Nuha ask about?' },
- { id:'r2', chip:'READ 2', name:'Reading 2', sub:'Items 38–45', marks:8, type:'exam',
-   title:'READING 2 (Items 38–45)',
+   hint:'💡 Item 27: only “LO” was actually sent — was the whole word “LOGIN” sent? Item 29: WHO does the police blame? Item 32: which course did Nuha ask about?' },
+ { id:'r2', chip:'READ 2', name:'Reading 2', sub:'Items 33–40', marks:8, type:'exam',
+   title:'READING 2 (Items 33–40)',
    instr:'Read the following text. Then for each item, shade in the bubble ( ○ ) next to the correct option.',
    passage:'Dear SolidTech Customer Service,\nI am writing to complain about the HP laptop I bought on 29 December 2025. I have been a loyal customer for many years, but this time I am very disappointed with my latest purchase.\nFirst, I tried to place an order for the laptop through your app, but it did not work. Then, I called customer service several times but I did not get a reply. So, I went to your shop and bought the laptop.\nWhen I got home, I connected it to my Wi-Fi. I tried to surf the internet with my favourite browser, Edge, but it did not work. Then I downloaded Chrome, but the problem continued. Finally, a friend told me to try Firefox, and it worked perfectly.\nYour Instagram account says that the battery lasts up to three hours. I charged the battery for two hours, but when I went to use it, it only lasted for one hour and then it died. Furthermore, the laptop overheats, even when I use it for simple tasks such as preparing a PowerPoint presentation. Now, I cannot use it for heavier tasks such as online gaming or video editing because I am worried that it is not safe.\nI contacted technical support through WhatsApp. I told the technician that I had already updated the system and formatted the device without success. He recommended that I restart the laptop, but it did not work. When I asked him if he could access my laptop remotely to repair it, I was surprised when he said he did not know how to use this option. I asked him to pay a site visit to my house, but he said this service is not available. He then offered to send someone to collect and deliver my laptop, but said it would take ten days!\nMany people go to SolidTech because of its low prices and quick delivery service. However, it was your after-sales service that really impressed me the most. But this time I am very unhappy.\nAs my laptop is covered by warranty, I can ask you to replace the device with a new one or to repair it. However, this time I kindly request you to refund my money in full.\nI look forward to hearing from you.\nYours sincerely,\nFahad Naser',
    items:[
-     {n:38, q:'Fahad bought the laptop from SolidTech store ___________.', opts:['by phone','in person','through the app'], ans:1},
-     {n:39, q:'The only internet browser that worked properly on Fahad’s laptop was ___________.', opts:['Chrome','Edge','Firefox'], ans:2},
-     {n:40, q:'The laptop battery went dead after Fahad used it for __________.', opts:['one hour','two hours','three hours'], ans:0},
-     {n:41, q:'Fahad noticed the laptop became hot when using it for __________.', opts:['online gaming','video editing','PowerPoint'], ans:2},
-     {n:42, q:'The technician advised Fahad to __________.', opts:['update the system','restart the laptop','format the device'], ans:1},
-     {n:43, q:'SolidTech technical support could only provide the __________ service.', opts:['remote repair','home site visit','collect-and-deliver'], ans:2},
-     {n:44, q:'Fahad always liked SolidTech because of its __________.', opts:['after-sales service','fast delivery','low prices'], ans:0},
-     {n:45, q:'Fahad asked SolidTech for a __________.', opts:['full refund','repair service','new device'], ans:0}
+     {n:33, q:'Fahad bought the laptop from SolidTech store ___________.', opts:['by phone','in person','through the app'], ans:1},
+     {n:34, q:'The only internet browser that worked properly on Fahad’s laptop was ___________.', opts:['Chrome','Edge','Firefox'], ans:2},
+     {n:35, q:'The laptop battery went dead after Fahad used it for __________.', opts:['one hour','two hours','three hours'], ans:0},
+     {n:36, q:'Fahad noticed the laptop became hot when using it for __________.', opts:['online gaming','video editing','PowerPoint'], ans:2},
+     {n:37, q:'The technician advised Fahad to __________.', opts:['update the system','restart the laptop','format the device'], ans:1},
+     {n:38, q:'SolidTech technical support could only provide the __________ service.', opts:['remote repair','home site visit','collect-and-deliver'], ans:2},
+     {n:39, q:'Fahad always liked SolidTech because of its __________.', opts:['after-sales service','fast delivery','low prices'], ans:0},
+     {n:40, q:'Fahad asked SolidTech for a __________.', opts:['full refund','repair service','new device'], ans:0}
    ],
    hint:'💡 Follow the order of events: the app failed, the phone failed… so HOW did he buy it? Browsers: Edge failed, Chrome failed — which one worked? Battery: charged 2 hours, but lasted only…?' },
- { id:'r3', chip:'READ 3', name:'Reading 3', sub:'Items 46–55', marks:10, type:'exam',
-   title:'READING 3 (Items 46–55)',
+ { id:'r3', chip:'READ 3', name:'Reading 3', sub:'Items 41–50', marks:10, type:'exam',
+   title:'READING 3 (Items 41–50)',
    instr:'Read the following text. Then complete the tasks.',
    passage:'GALLAUDET UNIVERSITY\nThe first university in the world for deaf students was founded in 1864 in the USA by Amos Kendall. The university was named after Thomas Gallaudet who supported the rights of deaf students to a full education. Today, Gallaudet is one of the top 10 special needs universities in the world. According to the 2025 U.S. News & World Report, it ranks 18 among universities in the USA. It is also ranked 40 in the country for the Best Undergraduate Teaching.\nAlthough Gallaudet University has its own investments and receives individual donations, these are not enough to cover its costs. So, it depends on the USA government to fund most of its activities. The fees at Gallaudet University are very expensive. For wealthy students, the average yearly cost is around USD 16,000 while students from middle income families pay around USD 13,000. Students from poor families can apply for a scholarship.\nGallaudet University offers a wide range of programmes for more than 1400 students. These students come from 38 countries including Canada, Saudi Arabia and the USA. Recently, the university has admitted 255 non-deaf students for the first time because they knew the American Sign Language (ASL). The university offers different majors, such as Communication, Psychology and Audiology, the last of which is the top choice for many international students. It has also increased its online courses since COVID 19.\nGallaudet University’s main building is famous for its unique architecture. The central building is called Chapel Hall and was built in 1870. The campus includes modern classrooms, theatres and dining areas that can serve up to 1,600 people. There is also the Sorenson Language Centre which supports advanced research in linguistics and technology for the deaf. The university’s library is located in the Merrill Learning Centre and it is open to students as well as the public. Many university buildings will be restored in 2027 but will keep their historic design.\nToday, this unique university is proud of its achievements. In 1988, students sent a formal letter asking for a deaf president. After several attempts, they succeeded, and Mr. Jordan became the first deaf president of the university. Gallaudet University also helps many countries with deaf education. Most recently, it helped India to establish a college for deaf students. Gallaudet believes that education is the key to making the world a better place for everyone.',
    items:[
      {head:'Task One: For each item, write a short answer (not more than FOUR WORDS or a NUMBER).'},
-     {n:46, q:'Who established Gallaudet University?', short:true, accept:['amos kendall'], correct:'Amos Kendall'},
-     {n:47, q:'How does Gallaudet University help poor students?', short:true, accept:['scholarships','scholarship','awarding them scholarships','by awarding them scholarships','awarding scholarships','by awarding scholarships','gives them scholarships','gives scholarships','give scholarships'], correct:'(By awarding them) scholarships'},
-     {n:48, q:'Why did Gallaudet University admit non-deaf students? — Because they knew the _______________.', short:true, accept:['american sign language','asl','sign language'], correct:'American Sign Language (ASL)'},
-     {n:49, q:'When will the buildings at Gallaudet University be restored?', short:true, accept:['2027','in 2027'], correct:'2027'},
-     {n:50, q:'What did Gallaudet University students ask for in their 1988 letter?', short:true, accept:['a deaf president','deaf president'], correct:'A deaf president'},
-     {n:51, q:'Which country did Gallaudet University help start a deaf college?', short:true, accept:['india'], correct:'India'},
+     {n:41, q:'Who established Gallaudet University?', short:true, accept:['amos kendall'], correct:'Amos Kendall'},
+     {n:42, q:'How does Gallaudet University help poor students?', short:true, accept:['scholarships','scholarship','awarding them scholarships','by awarding them scholarships','awarding scholarships','by awarding scholarships','gives them scholarships','gives scholarships','give scholarships'], correct:'(By awarding them) scholarships'},
+     {n:43, q:'Why did Gallaudet University admit non-deaf students? — Because they knew the _______________.', short:true, accept:['american sign language','asl','sign language'], correct:'American Sign Language (ASL)'},
+     {n:44, q:'When will the buildings at Gallaudet University be restored?', short:true, accept:['2027','in 2027'], correct:'2027'},
+     {n:45, q:'What did Gallaudet University students ask for in their 1988 letter?', short:true, accept:['a deaf president','deaf president'], correct:'A deaf president'},
+     {n:46, q:'Which country did Gallaudet University help start a deaf college?', short:true, accept:['india'], correct:'India'},
      {head:'Task Two: For each item, shade in the bubble ( ○ ) next to the correct option.'},
-     {n:52, q:'Gallaudet is ranked __________ for the Best Undergraduate Teaching in the USA.', opts:['10','18','40'], ans:2},
-     {n:53, q:'Most of Gallaudet University’s costs are paid for by __________.', opts:['the government','individual donations','private investments'], ans:0},
-     {n:54, q:'International students at Gallaudet University prefer to study __________.', opts:['Communication','Psychology','Audiology'], ans:2},
-     {n:55, q:'The central building at Gallaudet University is called the __________.', opts:['Merrill Learning Centre','Chapel Hall','Sorenson Language Centre'], ans:1}
+     {n:47, q:'Gallaudet is ranked __________ for the Best Undergraduate Teaching in the USA.', opts:['10','18','40'], ans:2},
+     {n:48, q:'Most of Gallaudet University’s costs are paid for by __________.', opts:['the government','individual donations','private investments'], ans:0},
+     {n:49, q:'International students at Gallaudet University prefer to study __________.', opts:['Communication','Psychology','Audiology'], ans:2},
+     {n:50, q:'The central building at Gallaudet University is called the __________.', opts:['Merrill Learning Centre','Chapel Hall','Sorenson Language Centre'], ans:1}
    ],
-   hint:'💡 Task One answers appear in the text in order — question 46 is in paragraph 1, 47 in paragraph 2, and so on. For 47, look for what poor students can apply for. For 54, “the last of which is the top choice…”' },
+   hint:'💡 Task One answers appear in the text in order — question 41 is in paragraph 1, 42 in paragraph 2, and so on. For 42, look for what poor students can apply for. For 49, “the last of which is the top choice…”' },
  { id:'w1', chip:'WRITE 1', name:'Writing 1', sub:'Opinion essay', marks:10, type:'writing',
    title:'WRITING 1',
    instr:'Write at least 100 words on the following topic: ‘Every town in Oman should have a sports centre.’ Do you agree or not? Give your reasons.',
@@ -669,7 +659,7 @@ const SECTIONS = [
 ];
 const SEC = {}; SECTIONS.forEach(s=>SEC[s.id]=s);
 const CODE = '2026';
-const TOTAL = 70, NLOCKS = 10;
+const TOTAL = 70, NLOCKS = 9;
 
 /* items that carry marks (head rows carry none) */
 function qItems(sec){ return sec.items ? sec.items.filter(it=>!it.head) : []; }
@@ -827,7 +817,7 @@ function refreshSection(id){
 }
 function openedCount(){ return SECTIONS.filter(s=>S[s.id].result!==null).length; }
 function totalScore(){ return SECTIONS.reduce((a,s)=>a+(S[s.id].result||0),0); }
-const DIGITS_AT = [0,0,0,1,1,2,2,2,3,3,4]; // code digits revealed per locks opened (of 10)
+const DIGITS_AT = [0,0,1,1,2,2,3,3,4,4]; // code digits revealed per locks opened (of 9)
 
 function refreshMap(pop){
   const n=openedCount();
@@ -851,7 +841,7 @@ function refreshMap(pop){
     else { d.classList.remove('set'); if(!d.dataset.spin) d.textContent='?'; }
   });
   const owl=$('#owl'), txt=$('#owl-text');
-  if(n===NLOCKS){ txt.textContent='HOO-RAY! All 10 locks are open! The secret code is '+CODE+'! Tap the big golden button and ESCAPE!'; }
+  if(n===NLOCKS){ txt.textContent='HOO-RAY! All 9 locks are open! The secret code is '+CODE+'! Tap the big golden button and ESCAPE!'; }
   else if(n>0){ txt.textContent='Great flying! '+n+(n===1?' lock':' locks')+' open, '+(NLOCKS-n)+' to go. Pick another lock!'; }
   if(pop && newLocks.size){ owl.classList.remove('cheer'); void owl.getBoundingClientRect(); owl.classList.add('cheer'); }
   if(pop) newLocks.clear();
