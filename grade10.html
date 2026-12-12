@@ -2007,5 +2007,159 @@
 
       renderKeyBar(false);
     </script>
-  </body>
+  <script>
+/* AYMAN-AUTOSAVE v1 — auto-save progress + refresh guard + reset (2026-12-12) */
+(function(){
+"use strict";
+var MODE="state";
+var KEY="ayman-game-save-v1:"+location.pathname.split("/").pop();
+var resetting=false, restoring=false, dirty=false, finished=false;
+function lsGet(){try{return localStorage.getItem(KEY);}catch(e){return null;}}
+function lsSet(v){try{localStorage.setItem(KEY,v);}catch(e){}}
+function lsDel(){try{localStorage.removeItem(KEY);}catch(e){}}
+/* ---- reset button (always visible) ---- */
+var btn=document.createElement("button");
+btn.textContent="🔄 العب من جديد";
+btn.setAttribute("aria-label","العب من جديد");
+btn.style.cssText="position:fixed;bottom:14px;left:14px;z-index:99999;background:#b91c1c;color:#fff;border:2px solid #fff;border-radius:999px;padding:10px 16px;font-size:15px;font-weight:bold;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.45);font-family:inherit";
+btn.addEventListener("click",function(ev){
+  ev.stopPropagation();
+  if(confirm("العب من جديد؟\nهيتمسح تقدمك الحالي وتبدأ اللعبة من الأول.")){
+    resetting=true; lsDel(); location.reload();
+  }
+});
+function mountBtn(){ if(document.body&&!btn.parentNode) document.body.appendChild(btn); }
+if(document.body) mountBtn(); else document.addEventListener("DOMContentLoaded",mountBtn);
+/* ---- refresh guard ---- */
+window.addEventListener("beforeunload",function(e){
+  if(dirty&&!finished&&!resetting&&!restoring){ e.preventDefault(); e.returnValue=""; }
+});
+/* ================= STATE MODE (Treasure / Escape / Rescue) ================= */
+function getState(){
+  try{ if(typeof state!=="undefined"&&state&&typeof state==="object") return state; }catch(e){}
+  try{ if(typeof S!=="undefined"&&S&&typeof S==="object") return S; }catch(e){}
+  return null;
+}
+function replacer(k,v){ if(v instanceof Set) return {__set:Array.from(v)}; return v; }
+function reviver(k,v){ if(v&&typeof v==="object"&&Array.isArray(v.__set)&&Object.keys(v).length===1) return new Set(v.__set); return v; }
+function snapshot(){ var st=getState(); if(!st) return null; try{return JSON.stringify(st,replacer);}catch(e){return null;} }
+function detectFinished(st){
+  try{
+    if(st.rooms){ var rs=Object.values(st.rooms); if(rs.length&&rs.every(function(r){return r&&r.done;})) return true; }
+    if(st.powered){ var ps=Object.values(st.powered); if(ps.length>=5&&ps.every(Boolean)) return true; }
+    var secs=Object.values(st).filter(function(v){return v&&typeof v==="object"&&"result" in v&&"ans" in v;});
+    if(secs.length>=5&&secs.every(function(s){return s.result!==null&&s.result!==undefined;})) return true;
+  }catch(e){}
+  return false;
+}
+function rerender(st){
+  var fns=["buildSections","buildAll","buildMap","renderMap","refreshMap","refreshSection"];
+  fns.forEach(function(n){ try{ if(typeof window[n]==="function") window[n](); }catch(e){} });
+  try{ if(st&&st.currentRoom&&typeof enterRoom==="function") enterRoom(st.currentRoom.id||st.currentRoom); }catch(e){}
+  try{ if(st&&st.cur&&typeof openModule==="function") openModule(st.cur); }catch(e){}
+}
+function initState(){
+  var st=getState(); if(!st) return false;
+  var initial=snapshot();
+  var saved=lsGet();
+  if(saved&&saved!==initial){
+    try{
+      var data=JSON.parse(saved,reviver);
+      Object.keys(st).forEach(function(k){ delete st[k]; });
+      Object.assign(st,data);
+      dirty=true; finished=detectFinished(st);
+      setTimeout(function(){ rerender(st); mountBtn(); },60);
+    }catch(e){}
+  }
+  var last=snapshot();
+  function save(){
+    var cur=snapshot(); if(cur===null||cur===last) return;
+    last=cur; dirty=(cur!==initial); finished=detectFinished(st);
+    if(dirty) lsSet(cur); else lsDel();
+  }
+  setInterval(save,800);
+  document.addEventListener("click",function(){ setTimeout(save,250); },true);
+  document.addEventListener("input",function(){ setTimeout(save,250); },true);
+  return true;
+}
+/* ================= REPLAY MODE (Pirate / Detective, React) ================= */
+function pathOf(el){
+  var p=[]; var n=el;
+  while(n&&n!==document.body&&n.parentNode){
+    p.unshift(Array.prototype.indexOf.call(n.parentNode.children,n)); n=n.parentNode;
+  }
+  return p;
+}
+function byPath(p){
+  var n=document.body;
+  for(var i=0;i<p.length;i++){ if(!n||!n.children[p[i]]) return null; n=n.children[p[i]]; }
+  return n;
+}
+function isListen(el){
+  var t=(el.textContent||"").trim();
+  return /^(listen|استمع|▶|⏸|stop|إيقاف)/i.test(t)||t.length<3&&/🎧|🔊/.test(t);
+}
+function initReplay(){
+  var actions=[];
+  try{ actions=JSON.parse(lsGet()||"[]"); }catch(e){ actions=[]; }
+  if(!Array.isArray(actions)) actions=[];
+  dirty=actions.length>1;
+  var saveTimer=null;
+  function persist(){
+    clearTimeout(saveTimer);
+    saveTimer=setTimeout(function(){ lsSet(JSON.stringify(actions)); },200);
+  }
+  document.addEventListener("click",function(ev){
+    if(restoring||resetting) return;
+    var el=ev.target;
+    if(el===btn||btn.contains(el)) return;
+    if(isListen(el)) return;
+    actions.push({t:"c",p:pathOf(el),x:(el.textContent||"").trim().slice(0,40)});
+    dirty=actions.length>1; persist();
+  },true);
+  document.addEventListener("input",function(ev){
+    if(restoring||resetting) return;
+    var el=ev.target;
+    if(!/INPUT|TEXTAREA|SELECT/.test(el.tagName)) return;
+    var p=pathOf(el), found=false;
+    for(var i=actions.length-1;i>=0;i--){
+      if(actions[i].t==="i"&&JSON.stringify(actions[i].p)===JSON.stringify(p)){ actions[i].v=el.value; found=true; break; }
+    }
+    if(!found) actions.push({t:"i",p:p,v:el.value});
+    dirty=true; persist();
+  },true);
+  if(actions.length){
+    restoring=true;
+    var overlay=document.createElement("div");
+    overlay.textContent="⏳ جارٍ استعادة تقدمك…";
+    overlay.style.cssText="position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:bold;font-family:inherit";
+    document.body.appendChild(overlay);
+    var i=0;
+    (function step(){
+      if(i>=actions.length){ restoring=false; overlay.remove(); mountBtn(); return; }
+      var a=actions[i++], el=byPath(a.p);
+      if(el){
+        try{
+          if(a.t==="i"){
+            var proto=a.p&&el.tagName==="TEXTAREA"?window.HTMLTextAreaElement.prototype:window.HTMLInputElement.prototype;
+            var setter=Object.getOwnPropertyDescriptor(proto,"value");
+            if(setter&&setter.set) setter.set.call(el,a.v); else el.value=a.v;
+            el.dispatchEvent(new Event("input",{bubbles:true}));
+            el.dispatchEvent(new Event("change",{bubbles:true}));
+          }else if(!isListen(el)){ el.click(); }
+        }catch(e){}
+      }
+      setTimeout(step,220);
+    })();
+  }
+  return true;
+}
+/* ---- boot ---- */
+function boot(){ mountBtn(); if(MODE==="state"){ if(!initState()) initReplay(); } else initReplay(); }
+if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",function(){setTimeout(boot,50);});
+else setTimeout(boot,50);
+})();
+
+</script>
+</body>
 </html>
